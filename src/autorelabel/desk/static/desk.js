@@ -76,11 +76,13 @@
     if (!state.open) { renderClosed(); return; }
     const exam = state.exam.toUpperCase();
     $('exam-name').textContent = `${exam} ${state.mode === 'exam' ? 'exam' : 'practice'}`;
-    renderClock(); renderLab(); renderBars(); renderTasks(); renderNodes(); renderStage();
-    const running = state.state === 'in_progress';
+    renderClock(); renderLab(); renderBars(); renderTasks(); renderNodes(); renderStage(); renderPause();
+    const running = state.state === 'in_progress' && !state.paused;
     for (const id of ['new-shell', 'new-console', 'reset-node', 'mark-done', 'mark-flag']) $(id).disabled = !running;
     $('end-exam').disabled = !['in_progress', 'interrupted'].includes(state.state);
     $('end-exam').textContent = LOCKED.has(state.state) ? 'Exam ended' : 'End exam';
+    $('pause-exam').hidden = !state.timed || state.state !== 'in_progress';
+    $('pause-exam').disabled = !!state.paused;
     $('vscode').hidden = state.exam !== 'rhce';
   }
   function renderClosed() {
@@ -93,8 +95,19 @@
     const clock = $('clock').parentElement;
     if (!state.timed) { $('clock').textContent = 'untimed'; $('clock-note').textContent = ''; clock.className = 'clock'; return; }
     $('clock').textContent = fmt(state.remaining);
-    $('clock-note').textContent = state.state === 'ready' ? 'starts when you start it' : `left of ${fmt(state.duration)}`;
+    $('clock-note').textContent = state.state === 'ready' ? 'starts when you start it' : state.paused ? 'paused' : `left of ${fmt(state.duration)}`;
     clock.className = 'clock' + (state.remaining <= 300 ? ' bad' : state.remaining <= 900 ? ' warn' : '');
+  }
+  function renderPause() {
+    const dlg = $('paused');
+    const show = !!state.paused && state.state === 'in_progress';
+    if (show) {
+      $('paused-clock').textContent = `Time left: ${fmt(state.remaining)} (not counting)`;
+      const since = state.pausedSince ? Math.max(0, Date.now() / 1000 - state.pausedSince) : 0;
+      $('paused-for').textContent = `Paused for ${fmt(since)}`;
+      $('resume-exam').disabled = !!busy;
+      if (!dlg.open) dlg.showModal();
+    } else if (dlg.open) dlg.close();
   }
   function renderLab() {
     const chip = $('lab-state');
@@ -279,12 +292,12 @@
       update() {
         const locked = LOCKED.has(state.state), n = (state.nodes || []).find((x) => x.name === info.node), down = n && n.power !== 'running' && n.power !== 'unknown';
         const t = (state.terminals || []).find((x) => x.id === info.id); if (t && t.exited) ended = true;
-        const paused = state.state === 'interrupted';
+        const paused = state.state === 'interrupted' || !!state.paused;
         st.textContent = ended ? '■ ended' : locked || readOnly ? '■ read-only' : paused ? '‖ paused' : down ? '↻ waiting' : '● connected';
         root.classList.toggle('dim', (!!down && !locked) || ended);
         strip.hidden = !(down || locked || readOnly || ended || paused);
         strip.textContent = ended ? 'This shell has ended. Close it, or open a new one from the buttons above.'
-          : paused ? 'The exam is paused. Resume it in autorelabel; until then typing goes nowhere.'
+          : paused ? 'The exam is paused. Resume it here or in autorelabel; until then typing goes nowhere.'
           : locked || readOnly ? 'Read-only: time is up. You can read and scroll; typing goes nowhere.'
           : down ? `${info.node} is not running. This shell is kept; if the connection dropped, open a new shell when ${info.node} is back.` : '';
       },
@@ -332,6 +345,9 @@
   }
   $('reset-node').onclick = () => currentNode && confirmThen(`Reset ${currentNode}?`, `${currentNode} goes back to how it was when the exam started, and restarts. Its shells disconnect.`,
     `Everything you changed on ${currentNode} is lost.`, `Reset ${currentNode}`, () => send({do: 'reset', node: currentNode}));
+  $('pause-exam').onclick = () => send({do: 'pause'});
+  $('resume-exam').onclick = () => send({do: 'resume'});
+  $('paused').addEventListener('cancel', (e) => e.preventDefault());     // Escape doesn't hide a pause
   $('end-exam').onclick = () => confirmThen('End the exam now?', 'The terminals become read-only, every node reboots, and your work is graded.',
     'You can’t change anything after this.', 'End and grade', () => send({do: 'end'}));
   $('fullscreen').onclick = async () => {

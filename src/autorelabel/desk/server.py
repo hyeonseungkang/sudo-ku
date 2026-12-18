@@ -347,7 +347,7 @@ class Desk:
         job.add_done_callback(self._sizers.discard)
 
     def _read_only(self) -> bool:
-        return self.snapshot.get("state") != S.IN_PROGRESS
+        return self.snapshot.get("state") != S.IN_PROGRESS or bool(self.snapshot.get("paused"))
 
     def open_terminal(self, kind: str, node: str) -> Terminal:
         if len([t for t in self.terminals.values() if not t.exited]) >= MAX_TERMINALS:
@@ -389,6 +389,24 @@ class Desk:
                 else:
                     sess.marks.pop(number, None)
                 sess.save()
+            elif do == "pause":
+                eng = self._engine()
+                why = eng.can_pause(sess)
+                if why:
+                    return {"error": why}
+                await self._broadcast({"busy": "Pausing: the clock stops and the nodes are suspended…"})
+                try:
+                    await asyncio.to_thread(eng.pause, sess)
+                finally:
+                    await self._broadcast({"busy": ""})
+            elif do == "resume":
+                if not sess.paused:
+                    return {"error": "The exam is not paused."}
+                await self._broadcast({"busy": "Resuming: waking the nodes up…"})
+                try:
+                    await asyncio.to_thread(self._engine().unpause, sess)
+                finally:
+                    await self._broadcast({"busy": ""})
             elif do == "begin":
                 if sess.state == S.READY:
                     await self._broadcast({"busy": "Starting the exam (and the lab VMs, if they are off)…"})
@@ -399,6 +417,8 @@ class Desk:
             elif do in ("shell", "console"):
                 if sess.state != S.IN_PROGRESS:
                     return {"error": "The exam is not running, so no new shell can be opened."}
+                if sess.paused:
+                    return {"error": "The exam is paused. Resume it to open a shell."}
                 term = self.open_terminal(do, node)
                 await self.refresh()
                 return {"opened": term.describe()}
@@ -409,6 +429,8 @@ class Desk:
             elif do == "reset":
                 if sess.state != S.IN_PROGRESS:
                     return {"error": "The exam is not running."}
+                if sess.paused:
+                    return {"error": "The exam is paused. Resume it first."}
                 await self._broadcast({"busy": f"Resetting {node} to the exam's starting point…"})
                 await asyncio.to_thread(self._engine().reset_to_start, sess, node)
                 await self._broadcast({"busy": ""})
