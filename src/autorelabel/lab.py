@@ -525,6 +525,31 @@ class Lab:
                 self.hv.resume(v.domain)
                 self.hv.time_sync(v.domain)
 
+    def running(self) -> list[str]:
+        """The VMs that hold memory: every one that exists and is not shut off."""
+        return [v.name for v in self.vms if self.hv.state(v.domain)[0] not in ("shut off", "crashed", "missing")]
+
+    def shutdown_all(self, wait: float = 120) -> list[str]:
+        """Shut every running VM down cleanly, all at once (a suspended one is woken first, since
+        it can't answer the power button). A VM still up after `wait` seconds is powered off.
+        Returns the names that had to be powered off. Disks and snapshots are kept."""
+        up = [self.vm(n) for n in self.running()]
+        for v in up:
+            remote.close_master(self.target(v.name))
+            if self.hv.state(v.domain)[0] == "paused":
+                self.hv.resume(v.domain)
+            self.hv.shutdown(v.domain, wait=0)          # send the power button, wait below for all
+        deadline = time.monotonic() + wait
+        pending = up
+        while pending:
+            pending = [v for v in pending if self.hv.state(v.domain)[0] not in ("shut off", "crashed", "missing")]
+            if not pending or time.monotonic() >= deadline:
+                break
+            time.sleep(2)
+        for v in pending:
+            self.hv.destroy(v.domain)
+        return [v.name for v in pending]
+
     def destroy(self, *, on_line: LineFn | None = None) -> None:
         log_file = log.operation_log(f"lab-destroy-{self.exam}")
         for v in self.vms:

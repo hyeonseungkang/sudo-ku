@@ -15,7 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import box, config, labfacts, ledger, log, paths, proc, remote, secrets_util
+from . import box, config, labfacts, labspec, ledger, log, paths, proc, remote, secrets_util
 from . import session as S
 from .bank import Bank, load_bank, render
 from .bank.select import SelectedTask, generate, practice, seen_factors
@@ -102,6 +102,43 @@ class Engine:
 
     def lab(self, exam: str) -> Lab:
         return Lab(self.settings, exam)
+
+    # --- lab VMs on quit ----------------------------------------------------------------------
+    def running_labs(self) -> dict[str, list[str]]:
+        """exam -> its VMs that are up (not shut off), for every lab that has any."""
+        if not self.settings.configured:
+            return {}
+        out = {}
+        for exam in labspec.EXAMS:
+            try:
+                names = self.lab(exam).running()
+            except Exception as exc:          # a broken hypervisor must not stop autorelabel from quitting
+                _log.warning("could not read the %s lab's power state: %s", exam, exc)
+                continue
+            if names:
+                out[exam] = names
+        return out
+
+    # the states in which the lab's VMs must stay up: a lab being prepared, an exam whose clock runs
+    # (paused ones too: they wake up where they were), one locked or being graded (the submission is
+    # saved with the VMs' memory before grading). A prepared exam doesn't need them: starting it
+    # brings them up first (see start); nor does a graded, abandoned or interrupted one.
+    LAB_BUSY_STATES = frozenset({S.PROVISIONING, S.IN_PROGRESS, S.LOCKED, S.GRADING, S.GRADING_INTERRUPTED})
+
+    @classmethod
+    def lab_in_use(cls, sess: S.Session | None) -> bool:
+        """True while the current session needs its VMs running (see LAB_BUSY_STATES)."""
+        return sess is not None and sess.state in cls.LAB_BUSY_STATES
+
+    def shutdown_labs(self, on_step: StepFn | None = None) -> list[str]:
+        """Shut down the VMs of every lab (disks, snapshots and results stay). Only when no
+        session needs them: see lab_in_use. Returns the VMs that had to be powered off."""
+        forced = []
+        for exam in self.running_labs():
+            if on_step:
+                on_step(f"Shutting down the {exam.upper()} lab VMs")
+            forced += [f"{exam}-{n}" for n in self.lab(exam).shutdown_all()]
+        return forced
 
     def _setup_lib(self) -> str:
         return (paths.BANKS / "lib" / "setup-lib.sh").read_text()
