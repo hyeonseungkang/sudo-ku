@@ -225,9 +225,9 @@
   }
 
   // --- terminals ----------------------------------------------------------------------------------
-  const theme = {background: '#0E0E10', foreground: '#ECE8E1', cursor: '#FFD15C', cursorAccent: '#0E0E10',
-                 selectionBackground: 'rgba(255, 209, 92, .32)', black: '#1E1E21', brightBlack: '#5E5A54',
-                 red: '#F0566B', green: '#4EBF71', yellow: '#FFD15C', blue: '#5AA9F0', magenta: '#D58CF0', cyan: '#5BC8C0', white: '#ECE8E1'};
+  const theme = {background: '#151515', foreground: '#F0F0F0', cursor: '#73BCF7', cursorAccent: '#151515',
+                 selectionBackground: 'rgba(115, 188, 247, .35)', black: '#212427', brightBlack: '#6A6E73',
+                 red: '#FE5142', green: '#7CC674', yellow: '#F4C145', blue: '#73BCF7', magenta: '#B2A3FF', cyan: '#73C5C5', white: '#F0F0F0'};
   function stageNote(title, text) { const n = el('div', 'stage-note'); n.append(el('h2', '', title), el('p', '', text)); return n; }
   function renderStage() {
     const stage = $('stage');
@@ -268,7 +268,7 @@
     const what = el('span', 'what', `${info.node} · ${info.title}`), how = el('span', 'how'), st = el('span', 'state');
     const close = el('button', 'x', '✕'); close.type = 'button'; close.setAttribute('aria-label', `Close ${info.title} on ${info.node}`);
     head.append(what, how, st, close); strip.hidden = true; root.append(head, body, strip);
-    const term = new Terminal({fontFamily: 'JetBrains, ui-monospace, monospace', fontSize: 14, lineHeight: 1.15, cursorBlink: true,
+    const term = new Terminal({fontFamily: '"Red Hat Mono", ui-monospace, monospace', fontSize: 14, lineHeight: 1.15, cursorBlink: true,
                                scrollback: 5000, theme, allowProposedApi: false, macOptionIsMeta: true});
     const fit = new FitAddon.FitAddon(); term.loadAddon(fit);
     let ws = null, opened = false, size = '', acked = 0, readOnly = false, ended = !!info.exited;
