@@ -20,7 +20,7 @@ from . import session as S
 from .bank import Bank, load_bank, render
 from .bank.select import SelectedTask, generate, practice, seen_factors
 from .config import Settings
-from .grader import Grader, objective_recency, previous_exams, write_report
+from .grader import Grader, archive_grading, gradings, objective_recency, previous_exams, write_report
 from .lab import Lab, LabError
 
 _log = log.get("engine")
@@ -29,6 +29,7 @@ LineFn = Callable[[str], None]
 
 BASELINE = "baseline"
 EXAM_START = "exam-start"
+PRE_SUBMIT = "pre-submit"            # the lab as it was submitted, memory included: "Continue the exam"
 SETUP_REPO = "/etc/yum.repos.d/zz-autorelabel-setup.repo"
 CONSOLE_HOOK = "/etc/profile.d/autorelabel-console.sh"
 # A serial console has no way to tell the guest how big the window showing it is, so the shell
@@ -236,6 +237,7 @@ class Engine:
         bank = self.bank(sess.exam)
         lab = self.lab(sess.exam)
         sess.transition(S.PROVISIONING)
+        self._drop_submission(lab, sess.exam)  # a new starting point: an older exam can't be carried on
         try:
             self._ensure_baseline(lab, step, on_line, cancel, keep=sess.id)
             step("Restoring a clean lab")
@@ -474,6 +476,10 @@ class Engine:
               *, official: bool = True, reboot: bool = True) -> dict[str, Any]:
         bank = self.bank(sess.exam)
         lab = self.lab(sess.exam)
+        if official and sess.state == S.LOCKED:
+            if on_event:
+                on_event("phase", {"phase": "save", "label": "Saving the lab as you submitted it (to continue later)"})
+            self._save_submission(sess, lab)
         if official:
             if sess.state == S.LOCKED or sess.state == S.GRADING_INTERRUPTED:
                 sess.transition(S.GRADING)
@@ -489,6 +495,7 @@ class Engine:
                 sess.transition(S.GRADING_INTERRUPTED)
             raise
         if official:
+            results["grading"] = max((g["number"] for g in gradings(sess)), default=0) + 1
             write_report(sess, bank, results)
             sess.transition(S.GRADED, score=results["scaled_score"], passed=results["passed"])
         return results
@@ -533,6 +540,7 @@ class Engine:
         session (a practice since, the other exam's lab in between) or the lab was rebuilt, the
         snapshot would start this retake from someone else's tasks, so it is prepared again."""
         lab = self.lab(sess.exam)
+        self._drop_submission(lab, sess.exam)  # the retake starts over: the submitted exam is done with
         new = S.Session(**{**{k: getattr(sess, k) for k in S.Session.__dataclass_fields__},
                            "id": S.new_id(), "created": time.time(), "state": S.NEW, "marks": {},
                            "started": None, "ended": None, "incidents": [], "code_port": 0,
@@ -556,6 +564,79 @@ class Engine:
         if lab.state().get("exam_start") != starting_point(sess) or not lab.exists():
             return False
         return all(EXAM_START in lab.hv.snapshots(v.domain) for v in lab.vms)
+
+    # --- carrying on a submitted exam ------------------------------------------------------------
+    @staticmethod
+    def _submission_key(exam: str) -> str:
+        return f"pre_submit_{exam}"
+
+    def _save_submission(self, sess: S.Session, lab: Lab) -> None:
+        """Keep the lab exactly as it was submitted (the VMs are suspended at the lock, so their
+        memory is saved too) for "Continue the exam". Grading goes on without it if it fails."""
+        lab.save_state(**{self._submission_key(sess.exam): ""})
+        try:
+            lab.snapshot_live(PRE_SUBMIT, f"session {sess.id} as submitted")
+        except Exception as exc:          # never in the way of the grade
+            _log.warning("could not save the submitted lab: %s", exc)
+            sess.event("submission_not_saved", error=str(exc)[:300])
+            return
+        lab.save_state(**{self._submission_key(sess.exam): sess.id})
+        sess.event("submission_saved")
+
+    def _drop_submission(self, lab: Lab, exam: str) -> None:
+        """Forget the submitted exam kept on this lab, and free the disk space its memory took."""
+        lab.save_state(**{self._submission_key(exam): ""})
+        try:
+            for v in lab.vms:
+                if PRE_SUBMIT in lab.hv.snapshots(v.domain):
+                    lab.hv.snapshot_delete(v.domain, PRE_SUBMIT)
+        except Exception as exc:          # only space is lost
+            _log.warning("could not delete the submitted-lab snapshot: %s", exc)
+
+    def can_continue(self, sess: S.Session) -> str:
+        """Why the graded `sess` can't be carried on from where it was submitted, or "" if it can."""
+        if sess.state != S.GRADED:
+            return "Only a graded exam can be continued."
+        if sess.duration_s and sess.remaining() <= 0:
+            return "No time was left when this exam ended."
+        current = S.current()
+        if current and current.id != sess.id and current.exam == sess.exam and current.state in S.ACTIVE_STATES:
+            return "Another session is using this lab. Finish or abandon it first."
+        lab = self.lab(sess.exam)
+        if lab.state().get(self._submission_key(sess.exam)) != sess.id or not lab.exists() \
+                or not all(PRE_SUBMIT in lab.hv.snapshots(v.domain) for v in lab.vms):
+            return ("The lab no longer holds this exam as you submitted it: another exam, a practice or a "
+                    "retake was prepared on it since.")
+        return ""
+
+    def continue_exam(self, sess: S.Session, *, on_step: StepFn | None = None) -> S.Session:
+        """GRADED -> IN_PROGRESS: put the lab back exactly as it was submitted (running programs,
+        open files and all) and run the clock again with the time that was left. The grading
+        stays in the session's grading history; submitting again grades it again."""
+        step = on_step or (lambda s: None)
+        why = self.can_continue(sess)
+        if why:
+            raise EngineError(why, user_fixable=True)
+        lab = self.lab(sess.exam)
+        number = archive_grading(sess)
+        sess.event("continued", after_grading=number)
+        step("Restoring the lab as you submitted it")
+        lab.prepare_host()
+        lab.revert(PRE_SUBMIT)
+        lab.resume_all()                  # back to suspended, as at the lock: wake up, set the clocks
+        lab.start_all()                   # VirtualBox brings a saved state back by starting the VM
+        step("Waiting for the nodes")
+        missing = lab.wait_all([n for n in lab.names() if n not in sess.broken_nodes], timeout=600)
+        if missing:
+            _log.warning("after continuing, not reachable yet: %s", ", ".join(missing))
+        # the clock: the time since the lock (grading, the results screen) is not counted
+        sess.paused_at, sess.ended = sess.ended or time.time(), None
+        sess.resume_clock()
+        sess.transition(S.IN_PROGRESS, reason="continued", grading=number)
+        S.set_current(sess)
+        if sess.duration_s:
+            self.launch_proctor(sess)
+        return S.load(sess.id)
 
     # --- recovery after crashes / reboots -------------------------------------------------------
     def recover(self, sess: S.Session) -> str:

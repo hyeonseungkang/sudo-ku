@@ -46,7 +46,7 @@ TRANSITIONS: dict[str, set[str]] = {
     LOCKED: {GRADING, ABANDONED},
     GRADING: {GRADED, GRADING_INTERRUPTED},
     GRADING_INTERRUPTED: {GRADING, ABANDONED},
-    GRADED: {READY, ABANDONED},          # READY again after "Retake" (snapshot revert)
+    GRADED: {READY, IN_PROGRESS, ABANDONED},   # READY: "Retake"; IN_PROGRESS: "Continue the exam" from the submission
     ABANDONED: set(),
 }
 
