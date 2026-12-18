@@ -127,6 +127,9 @@ def start(name: str) -> proc.Result:
     # snapshots of labs made from them.
     # A VM these settings could not be given to is not started: it may still have the way to
     # 127.0.0.1 open.
+    if state(name)[1] == "saved":
+        # a saved state (a live snapshot brought back) can't take new settings: it was started with them
+        return vbm("startvm", name, "--type", "headless", timeout=180)
     res = None
     for attempt in range(MODIFY_TRIES):
         if attempt:

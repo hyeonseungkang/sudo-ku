@@ -112,10 +112,30 @@ def test_virtualbox_vms_start_without_the_kvm_clock(monkeypatch):
     monkeypatch.setattr(vb, "ensure_console_keeper", lambda: None)
     monkeypatch.setattr(vb.time, "sleep", lambda _s: None)
     assert vb.start("autorelabel-rhcsa-node1").ok
+    calls = [c for c in calls if c[0] != "showvminfo"]          # the look at its state
     # and without a way to the host's own 127.0.0.1 through the NAT gateway (10.0.2.2)
     assert calls == [("modifyvm", "autorelabel-rhcsa-node1", "--paravirt-provider", "minimal",
                       "--nat-localhostreachable1", "off")] * 2 + \
         [("startvm", "autorelabel-rhcsa-node1", "--type", "headless")]
+
+
+def test_a_virtualbox_vm_in_a_saved_state_starts_as_it_was(monkeypatch):
+    """A live snapshot brought back ("Continue the exam") leaves the VM saved: it can't take new
+    settings, and needs none (it was running with them)."""
+    from autorelabel import proc
+    from autorelabel.providers import virtualbox as vb
+
+    calls = []
+
+    def fake_vbm(*args, **_kw):
+        calls.append(args[0])
+        out = 'VMState="saved"\n' if args[0] == "showvminfo" else ""
+        return proc.Result(list(args), 0, out, "", 0.0)
+
+    monkeypatch.setattr(vb, "vbm", fake_vbm)
+    monkeypatch.setattr(vb, "ensure_console_keeper", lambda: None)
+    assert vb.start("autorelabel-rhcsa-node1").ok
+    assert calls == ["showvminfo", "startvm"]
 
 
 def test_a_virtualbox_vm_whose_settings_were_refused_is_not_started(monkeypatch):
@@ -138,7 +158,7 @@ def test_a_virtualbox_vm_whose_settings_were_refused_is_not_started(monkeypatch)
     monkeypatch.setattr(vb.time, "sleep", lambda _s: None)
     with pytest.raises(LabError) as caught:
         vb.start("autorelabel-rhcsa-node1")
-    assert calls == ["modifyvm"] * vb.MODIFY_TRIES            # and no startvm
+    assert [c for c in calls if c != "showvminfo"] == ["modifyvm"] * vb.MODIFY_TRIES     # and no startvm
     assert "autorelabel-rhcsa-node1 was not started" in str(caught.value)
     assert "The machine is locked" in str(caught.value)
     assert caught.value.hint
