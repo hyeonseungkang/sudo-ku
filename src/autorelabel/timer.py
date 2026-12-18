@@ -44,6 +44,8 @@ def status_line(sess: S.Session, now: float | None = None) -> tuple[str, str]:
         return clock(sess.remaining(now)), "paused: the host restarted (./autorelabel resume)"
     if sess.state in (S.LOCKED, S.GRADING, S.GRADING_INTERRUPTED, S.GRADED):
         return "0:00:00", "time is up: the exam is locked" + (" and graded" if sess.state == S.GRADED else "")
+    if sess.paused:
+        return clock(sess.remaining(now)), "paused (./autorelabel exam resume)"
     rem = sess.remaining(now)
     ends = time.strftime("%H:%M", time.localtime((now or time.time()) + rem))
     return clock(rem), f"ends about {ends}"

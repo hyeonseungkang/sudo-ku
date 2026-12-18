@@ -4,6 +4,9 @@ Timekeeping: the proctor process adds elapsed time in small heartbeat steps
 (capped), so time only counts while the proctor runs on this boot. A host
 crash, reboot or suspend therefore pauses the clock automatically ("downtime is
 forgiven"). With forgive_downtime off, elapsed time is plain wall-clock.
+
+Pausing on purpose: `paused_at` is set while the candidate has paused the exam (the lab's VMs are
+suspended then), and `paused_s` adds up the pauses that ended. Neither clock counts a pause.
 """
 
 from __future__ import annotations
@@ -95,6 +98,8 @@ class Session:
     incidents: list[dict[str, Any]] = field(default_factory=list)
     broken_nodes: list[str] = field(default_factory=list)         # nodes a task leaves unbootable
     code_port: int = 0                                            # RHCE: local port of the code-server tunnel
+    paused_at: float | None = None                                # set while the candidate has paused the exam
+    paused_s: float = 0.0                                         # total length of the pauses that ended
     schema: int = SCHEMA
 
     # --- files --------------------------------------------------------------------------
@@ -159,15 +164,48 @@ class Session:
     def heartbeat(self) -> dict[str, Any]:
         return read_json(self.heartbeat_file, default={}) or {}
 
+    @property
+    def paused(self) -> bool:
+        return self.paused_at is not None
+
+    def pause_clock(self, now: float | None = None) -> None:
+        """Stop the clock (the caller saves). Elapsed time so far is written to the heartbeat, so
+        the time between the last heartbeat and the pause is not lost."""
+        now = now or time.time()
+        if self.paused:
+            return
+        if self.forgive_downtime:
+            self.tick(now)
+        self.paused_at = now
+        self.event("paused", elapsed=round(self.elapsed(now)))
+
+    def resume_clock(self, now: float | None = None) -> None:
+        """Start the clock again (the caller saves). The heartbeat restarts at `now`, so the pause
+        is not counted however long it was."""
+        now = now or time.time()
+        if not self.paused:
+            return
+        assert self.paused_at is not None
+        length = max(0.0, now - self.paused_at)
+        self.paused_s += length
+        self.paused_at = None
+        hb = self.heartbeat()
+        if hb:
+            atomic_write_json(self.heartbeat_file, {**hb, "wall": now, "boot_id": boot_id()})
+        self.event("unpaused", seconds=round(length))
+
     def elapsed(self, now: float | None = None) -> float:
         now = now or time.time()
         if self.started is None:
             return 0.0
         if not self.forgive_downtime:
-            return min((self.ended or now) - self.started, float(self.duration_s))
+            end = self.ended or now
+            if self.paused_at is not None:
+                end = min(end, self.paused_at)
+            return max(0.0, min(end - self.started - self.paused_s, float(self.duration_s)))
         hb = self.heartbeat()
         elapsed = float(hb.get("elapsed", 0.0))
-        if self.state == IN_PROGRESS and hb.get("boot_id") == boot_id():
+        if self.state == IN_PROGRESS and not self.paused and hb.get("boot_id") == boot_id():
             elapsed += max(0.0, min(now - float(hb.get("wall", now)), HEARTBEAT_CAP))
         return min(elapsed, float(self.duration_s))
 
@@ -182,7 +220,9 @@ class Session:
         bid = boot_id()
         elapsed = float(hb.get("elapsed", 0.0))
         last = float(hb.get("wall", now))
-        if hb.get("boot_id") == bid:
+        if self.paused:
+            pass                      # a pause is not charged: only the heartbeat's wall time moves on
+        elif hb.get("boot_id") == bid:
             gap = now - last
             if gap > HEARTBEAT_CAP:
                 self.event("downtime_forgiven", seconds=round(gap))
