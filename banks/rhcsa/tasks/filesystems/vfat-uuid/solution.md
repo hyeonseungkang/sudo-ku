@@ -1,5 +1,7 @@
 ## A VFAT file system
 
+> **Hint** (not shown during the exam): The tools to create VFAT file systems may need to be installed (package `dosfstools`).
+
 ```bash
 dnf install -y dosfstools              # provides mkfs.vfat / mkfs.fat
 parted {{lab.node1.disk1}} mkpart fat <start>MiB <start+300>MiB; partprobe

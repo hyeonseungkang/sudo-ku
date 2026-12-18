@@ -1,5 +1,7 @@
 ## Flatpak: add a remote and install an application
 
+> **Hint** (not shown during the exam): Flatpak may need to be installed first.
+
 ```bash
 dnf install -y flatpak
 flatpak remote-add --if-not-exists {{remote}} {{lab.flatpak_repofile}}   # system-wide by default

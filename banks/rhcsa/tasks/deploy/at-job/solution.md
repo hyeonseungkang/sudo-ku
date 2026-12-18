@@ -1,5 +1,7 @@
 ## A one-time job with at
 
+> **Hint** (not shown during the exam): The `at` software may need to be installed (`dnf install at`).
+
 ```bash
 dnf install -y at
 systemctl enable --now atd

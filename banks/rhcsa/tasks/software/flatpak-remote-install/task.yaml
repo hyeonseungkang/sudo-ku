@@ -24,8 +24,6 @@ prompt: |
   1. Add this Flatpak repository **system-wide** under the remote name `{{remote}}`.
   2. Install the **Firefox** application (`org.mozilla.firefox`) from it, system-wide.
 
-  Flatpak may need to be installed first.
-
 requirements:
   R1: "a system-wide Flatpak remote named {{remote}} points to the utility repository"
   R2: "org.mozilla.firefox is installed system-wide from {{remote}}"

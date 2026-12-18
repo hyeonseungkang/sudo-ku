@@ -17,7 +17,6 @@ params:
 prompt: |
   On node1, create a new **300 MiB** partition on `{{lab.node1.disk1}}`, format it with a **VFAT**
   file system, and mount it persistently at `/mnt/{{dir}}`, referencing it **by UUID**.
-  (The tools to create VFAT file systems may need to be installed.)
 
 requirements:
   R1: "a VFAT file system on {{lab.node1.disk1}} is mounted at /mnt/{{dir}} after reboot"

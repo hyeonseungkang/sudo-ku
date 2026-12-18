@@ -21,7 +21,7 @@ prompt: |
   published at `http://{{lab.utility_fqdn}}/flatpak/lab.gpg`; signature verification must stay
   enabled.
 
-  Do not add the remote system-wide. Flatpak may need to be installed first.
+  Do not add the remote system-wide.
 
 requirements:
   R1: "{{user}} has a per-user remote {{remote}} with the repository URL"

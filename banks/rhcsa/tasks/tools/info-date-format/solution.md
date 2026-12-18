@@ -1,5 +1,7 @@
 ## Using the documentation
 
+> **Hint** (not shown during the exam): The GNU coreutils **info** manual (`info date`) has the most complete list of `date` formats. The `info` reader may need to be installed.
+
 ```bash
 dnf install -y info
 info coreutils 'date invocation'      # → "Date conversion specifiers": %V = ISO week number
