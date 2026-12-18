@@ -35,6 +35,7 @@
     <div class="top-actions">
       <button type="button" id="instructions" class="btn" aria-pressed="false">Instructions</button>
       <button type="button" id="fullscreen" class="btn">Full screen</button>
+      <button type="button" id="pause-exam" class="btn">Pause</button>
       <button type="button" id="end-exam" class="btn danger">End exam</button>
     </div>
   </header>
@@ -87,6 +88,15 @@
       <button value="ok" id="confirm-ok" class="btn danger"></button>
     </div>
   </form>
+</dialog>
+<dialog id="paused" class="dialog" aria-labelledby="paused-title">
+  <h2 id="paused-title">⏸ Exam paused</h2>
+  <p id="paused-clock" class="loss"></p>
+  <p id="paused-for" class="muted"></p>
+  <p>The clock stands still and the nodes are suspended: terminals don’t answer until you resume.</p>
+  <div class="dialog-actions">
+    <button type="button" id="resume-exam" class="btn primary">Resume the exam</button>
+  </div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="noscript">The Exam Desk needs JavaScript. The text interface (./autorelabel) works without it.</p></noscript>

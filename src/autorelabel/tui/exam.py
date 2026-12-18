@@ -47,6 +47,63 @@ def fmt_clock(seconds: float) -> str:
     return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
 
 
+# --------------------------------------------------------------------------- Pause
+class PausedScreen(ModalScreen[None]):
+    """Covers the exam while it is paused: the clock stands still and the nodes are suspended.
+    Closes itself when the exam is resumed elsewhere (the Exam Desk, the command line)."""
+
+    BINDINGS = [Binding("p", "resume", "Resume"), Binding("enter", "resume", "Resume", show=False)]
+
+    def __init__(self, session_id: str, engine: Engine):
+        super().__init__()
+        self.session_id, self.engine = session_id, engine
+        self.resuming = False
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="dialog"):
+            yield Label("⏸ Exam paused", classes="title")
+            yield Static(id="paused-body")
+            with Horizontal(id="dialog-buttons"):
+                yield Button("Resume (p)", id="resume", variant="primary")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.poll()
+        self.set_interval(1.0, self.poll)
+
+    def poll(self) -> None:
+        sess = S.load(self.session_id)
+        if not sess.paused or sess.state != S.IN_PROGRESS:
+            self.dismiss(None)
+            return
+        paused_for = time.time() - (sess.paused_at or time.time())
+        state = "Waking the nodes up…" if self.resuming else "Press p or Enter to resume."
+        self.query_one("#paused-body", Static).update(
+            f"Time left: {fmt_clock(sess.remaining())} (not counting)\n"
+            f"Paused for {fmt_clock(paused_for)}\n\n"
+            "The nodes are suspended: terminals do not answer until you resume.\n" + state)
+
+    def on_button_pressed(self, _event: Button.Pressed) -> None:
+        self.action_resume()
+
+    def action_resume(self) -> None:
+        if self.resuming:
+            return
+        self.resuming = True
+        self.poll()
+        self.do_resume()
+
+    @work(thread=True, exclusive=True, group="pause")
+    def do_resume(self) -> None:
+        try:
+            self.engine.unpause(S.load(self.session_id))
+        except Exception as exc:
+            self.resuming = False
+            self.app.call_from_thread(self.notify, f"Could not resume: {exc}", severity="error")
+            return
+        self.app.call_from_thread(self.poll)
+
+
 # --------------------------------------------------------------------------- Instructions
 class InstructionsScreen(Screen[bool]):
     """Shown before the timer starts (and on demand during the exam)."""
@@ -125,6 +182,7 @@ class ExamScreen(Screen[None]):
         Binding("r", "check(True)", "Check w/ reboot", show=False),
         Binding("v", "solution", "Solution", show=False),
         Binding("x", "submit", "Submit"),
+        Binding("p", "pause", "Pause"),
         Binding("w", "desk", "Exam Desk (browser)"),
         Binding("escape", "leave", "Home (exam keeps running)"),
     ]
@@ -229,6 +287,11 @@ class ExamScreen(Screen[None]):
             clock.update("untimed")
             return
         rem = sess.remaining()
+        if sess.paused:
+            clock.update(f"⏸ {fmt_clock(rem)} paused")
+            if not isinstance(self.app.screen, PausedScreen):     # paused here or in the Exam Desk
+                self.app.push_screen(PausedScreen(sess.id, self.engine))
+            return
         clock.update(f"⏱ {fmt_clock(rem)}")
         clock.set_class(rem <= 600, "low")
         clock.set_class(rem <= 120, "critical")
@@ -415,6 +478,23 @@ class ExamScreen(Screen[None]):
         label = "End the exam now and grade it?" if not self.practice else "Finish this practice session?"
         self.app.push_screen(Confirm(label, "The lab is frozen and every node is rebooted before grading. "
                                             "You cannot continue afterwards.", yes="Submit"), go)
+
+    def action_pause(self) -> None:
+        why = self.engine.can_pause(S.load(self.sess.id))
+        if why:
+            self.notify(why, severity="warning")
+            return
+        self.notify("Pausing: the clock stops and the nodes are suspended…")
+        self.do_pause()
+
+    @work(thread=True, exclusive=True, group="pause")
+    def do_pause(self) -> None:
+        try:
+            self.engine.pause(S.load(self.sess.id))
+        except Exception as exc:
+            self.app.call_from_thread(self.notify, f"Could not pause: {exc}", severity="error")
+            return
+        self.app.call_from_thread(self.tick)
 
     def action_desk(self) -> None:
         from ..dashboard import open_in_browser

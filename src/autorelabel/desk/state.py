@@ -23,6 +23,7 @@ def snapshot(load_session: Callable[[], S.Session | None], get_engine: Callable[
         "timed": bool(sess.duration_s), "duration": sess.duration_s,
         "remaining": round(sess.remaining()) if sess.duration_s and sess.started else sess.duration_s,
         "marks": dict(sess.marks), "showDifficulty": bool(sess.show_difficulty),
+        "paused": sess.paused, "pausedSince": sess.paused_at,
     }
     same = previous.get("session") == sess.id
     eng = get_engine()

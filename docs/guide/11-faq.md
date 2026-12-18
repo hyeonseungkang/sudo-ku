@@ -82,7 +82,9 @@ No. Each exam draws 20 tasks worth 300 points within a fixed blueprint, randomis
 
 ### Can I pause an exam?
 
-Not on purpose, just as in the real exam. If your computer sleeps, crashes or restarts, that time isn't counted (with the default settings), and you can resume where you were.
+Yes: press `p` on the exam screen, **Pause** in the Exam Desk, or run `./autorelabel exam pause`. The clock stops and the nodes are suspended until you resume. The real exam has no pause, so leave it alone for a strict rehearsal. See [Pausing the exam](03-exam-screen.md#pausing-the-exam).
+
+If your computer sleeps, crashes or restarts, that time isn't counted either (with the default settings), and you can resume where you were.
 
 ### Do the lab VMs keep running after I quit?
 

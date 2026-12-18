@@ -45,7 +45,8 @@ Run commands from the repository folder: `./autorelabel <command> [options]`. Th
 | `./autorelabel exam retake` | The same exam again, from its starting point. |
 | `./autorelabel desk` | The current exam in your browser: tasks, terminals and consoles, the clock. |
 | `./autorelabel dashboard` | Your results over time, in the browser. |
-| `./autorelabel exam resume` | Restart an exam's lab after your computer restarted. |
+| `./autorelabel exam pause` | Stop the clock and suspend the nodes. |
+| `./autorelabel exam resume` | Continue a paused exam, or restart an exam's lab after your computer restarted. |
 | `./autorelabel exam abandon` | Give up the current session. |
 | `./autorelabel doctor` | Check that this computer can run the labs. `--fix` installs what's missing, after asking. |
 | `./autorelabel config` | Show or change settings. |
@@ -160,9 +161,15 @@ Shows your graded attempts in the browser: the scores over time against the pass
 
 Prepares the same exam again (same tasks, same details) from its starting point. Start the clock with `./autorelabel exam begin`.
 
+### `exam pause`
+
+Stops the clock of the exam in progress and suspends its nodes, so nothing can be done on them while the time stands still. The proctor sends no warnings and doesn't lock the exam during a pause. Only a timed exam in progress can be paused. The same as **p** on the exam screen and **Pause** in the Exam Desk.
+
 ### `exam resume`
 
-Starts the lab of an exam that was interrupted by a restart of your computer, and continues the clock. The time your computer was off isn't counted, unless you turned off *Forgive host downtime*.
+Continues a paused exam: the nodes wake up first, then the clock runs again. A pause, however long, isn't counted.
+
+It also starts the lab of an exam that was interrupted by a restart of your computer, and continues the clock. The time your computer was off isn't counted, unless you turned off *Forgive host downtime*.
 
 > **What is the difference between `exam resume` and `./autorelabel resume`?**
 > `exam resume` brings an interrupted exam back from the command line. `./autorelabel resume` opens the text interface at your current session, whatever state it is in, and offers the right next step there.

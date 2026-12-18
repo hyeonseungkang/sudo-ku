@@ -102,6 +102,11 @@ def _loop(session_id: str) -> int:
             sess.transition(S.ABANDONED, reason="lab removed")
             return 0
         sess.tick()
+        if sess.paused:
+            # The clock stands still and the VMs are suspended: no warnings, no lock, no health
+            # check (a suspended node would look unreachable).
+            time.sleep(S.HEARTBEAT_INTERVAL)
+            continue
         remaining = sess.remaining()
         fired = sess.fired_warnings()
         for minutes in sorted(sess.warnings_minutes, reverse=True):

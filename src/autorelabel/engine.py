@@ -423,9 +423,47 @@ class Engine:
         hb = sess.heartbeat()
         return bool(hb) and hb.get("boot_id") == S.boot_id() and time.time() - float(hb.get("wall", 0)) < 30
 
+    def can_pause(self, sess: S.Session) -> str:
+        """Why `sess` cannot be paused now, or "" if it can."""
+        if sess.state != S.IN_PROGRESS:
+            return "Only an exam in progress can be paused."
+        if not sess.duration_s:
+            return "This session has no clock to pause."
+        if sess.paused:
+            return "The exam is already paused."
+        return ""
+
+    def pause(self, sess: S.Session) -> None:
+        """Stop the clock and suspend the lab's VMs, so no work can be done while the time stands
+        still. The proctor keeps running (it skips warnings, health checks and the lock)."""
+        why = self.can_pause(sess)
+        if why:
+            raise EngineError(why, user_fixable=True)
+        sess.pause_clock()
+        sess.save()
+        self.lab(sess.exam).pause_all()
+
+    def unpause(self, sess: S.Session) -> None:
+        """Resume the lab's VMs, then the clock: the time it takes the VMs to wake up is not
+        counted."""
+        if not sess.paused:
+            return
+        if sess.state != S.IN_PROGRESS:
+            raise EngineError(f"cannot resume an exam that is {sess.state}", user_fixable=True)
+        self.lab(sess.exam).resume_all()
+        sess.resume_clock()
+        sess.save()
+        if sess.duration_s and not self.proctor_alive(sess):
+            self.launch_proctor(sess)
+
+    def _not_paused(self, sess: S.Session) -> None:
+        if sess.paused:
+            raise EngineError("The exam is paused. Resume it first.", user_fixable=True)
+
     def lock(self, sess: S.Session, reason: str = "time") -> None:
         if sess.state not in (S.IN_PROGRESS, S.INTERRUPTED):
             return
+        sess.resume_clock()           # submitting a paused exam: the pause ends at the lock
         sess.ended = time.time()
         sess.transition(S.LOCKED, reason=reason)
         self.close_code_server(sess)
@@ -497,7 +535,8 @@ class Engine:
         lab = self.lab(sess.exam)
         new = S.Session(**{**{k: getattr(sess, k) for k in S.Session.__dataclass_fields__},
                            "id": S.new_id(), "created": time.time(), "state": S.NEW, "marks": {},
-                           "started": None, "ended": None, "incidents": [], "code_port": 0})
+                           "started": None, "ended": None, "incidents": [], "code_port": 0,
+                           "paused_at": None, "paused_s": 0.0})
         new.save()
         new.event("retake_of", session=sess.id)
         if not self._holds_starting_point(lab, sess):
@@ -547,6 +586,7 @@ class Engine:
         lab.prepare_host()
         lab.start_all()
         lab.wait_all([n for n in lab.names() if n not in sess.broken_nodes], timeout=600)
+        sess.resume_clock()           # start_all woke the VMs of an exam paused before the restart
         sess.transition(S.IN_PROGRESS)
         sess.tick()
         if sess.duration_s:
@@ -554,15 +594,18 @@ class Engine:
 
     # --- node controls ---------------------------------------------------------------------------
     def power_on(self, sess: S.Session, node: str) -> None:
+        self._not_paused(sess)
         self.lab(sess.exam).start_all([node])
         sess.event("power_on", node=node)
 
     def reset(self, sess: S.Session, node: str) -> None:
+        self._not_paused(sess)
         lab = self.lab(sess.exam)
         lab.hv.reset(lab.vm(node).domain)
         sess.event("reset", node=node)
 
     def reset_to_start(self, sess: S.Session, node: str) -> None:
+        self._not_paused(sess)
         lab = self.lab(sess.exam)
         lab.revert(EXAM_START, [node])
         lab.start_all([node])

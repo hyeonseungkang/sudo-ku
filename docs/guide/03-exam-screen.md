@@ -26,6 +26,7 @@ This page is a reference for everything on the exam screen: its parts, its keys,
 | `f` | Flag the selected task (press again to clear). |
 | `i` | Show the instructions again, including the root passwords. |
 | `x` | Submit: end the exam now and grade it. You are asked to confirm. |
+| `p` | Pause: the clock stops and the nodes are suspended. A screen covers the exam until you press `p` (or Enter) again. See [Pausing the exam](#pausing-the-exam). |
 | `w` | Open the [Exam Desk](#the-exam-desk-the-exam-in-your-browser): the same exam in your browser, with terminals beside the tasks. |
 | Escape | Go to the home screen. A timed exam keeps running. |
 
@@ -90,6 +91,15 @@ Press Escape to go to the home screen. A timed exam keeps running while you are 
 > **My computer restarted in the middle of an exam. Is it lost?**
 > No. When you open autorelabel again, it notices the restart and offers **Resume your interrupted exam**. The lab starts again with your work as it was on disk, and the time your computer was off is not counted (unless you turned off *Forgive host downtime* in Settings).
 
+## Pausing the exam
+
+Press `p` here, **Pause** in the Exam Desk, or run `./autorelabel exam pause`. The clock stops and every node is suspended, so nothing can change on them while the time stands still: the terminals take no input and the proctor sends no warnings. A pause started in one place shows in the others, and any of them can end it (`p` again, **Resume the exam**, or `./autorelabel exam resume`). The nodes wake up first; the clock runs again once they have. A pause is not counted, however long it lasts, whatever the *Forgive host downtime* setting.
+
+The real exam has no pause. Use it for a break during a practice exam; leave it alone when you want a strict rehearsal.
+
+> **Are my shells still there after a pause?**
+> Usually. The nodes are frozen, not shut down, so your files and running programs are as you left them. An SSH connection can drop during a long pause (its keep-alive gets no answer): open a new shell.
+
 ## The Exam Desk: the exam in your browser
 
 The Exam Desk shows the exam in one browser window: the tasks on the left, terminals and consoles to the nodes on the right, and the clock on top. It looks and works like an exam workstation, and you can use it next to this screen or on its own.
@@ -107,6 +117,7 @@ Open it with `w` on this screen, or run `./autorelabel desk` in a terminal. Your
 | Split ⇅ | The same two terminals, one above the other, each the full width. |
 | Reset node | Back to how the node was when the exam started. Everything you changed on it is lost, and you are asked first. |
 | Open VS Code | RHCE only: VS Code in the browser, on the control node. |
+| Pause | The same as `p` here. The page shows the pause until you press **Resume the exam**. |
 | End exam | The same as `x` here. You are asked first. |
 
 **Your shells survive the tab.** Close it, reload it or open the address in a second window: the same shells come back with their output. They end when you quit autorelabel (or stop `./autorelabel desk`); the exam and the clock carry on.
