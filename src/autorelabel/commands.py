@@ -412,7 +412,7 @@ def cmd_exam_status(_args: argparse.Namespace) -> int:
     note = eng.recover(sess)
     if note:
         print(note)
-    print(f"session {sess.id}  exam {sess.exam}  state {sess.state}")
+    print(f"session {sess.id}  exam {sess.exam}  state {sess.state}{'  (paused)' if sess.paused else ''}")
     if sess.duration_s:
         print(f"time remaining {_fmt_time(sess.remaining())} of {_fmt_time(sess.duration_s)}"
               f"  proctor {'running' if eng.proctor_alive(sess) else 'not running'}")
@@ -475,9 +475,27 @@ def cmd_exam_retake(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_exam_resume(_args: argparse.Namespace) -> int:
+def cmd_exam_pause(_args: argparse.Namespace) -> int:
     eng = _engine()
     sess = _current()
+    why = eng.can_pause(sess)
+    if why:
+        return _err(why)
+    eng.pause(sess)
+    print(f"Paused with {_fmt_time(sess.remaining())} left. The nodes are suspended. "
+          "Continue with: ./autorelabel exam resume")
+    return 0
+
+
+def cmd_exam_resume(_args: argparse.Namespace) -> int:
+    from . import session as S
+
+    eng = _engine()
+    sess = _current()
+    if sess.paused and sess.state == S.IN_PROGRESS:
+        eng.unpause(sess)
+        print(f"Resumed with {_fmt_time(sess.remaining())} left.")
+        return 0
     eng.resume(sess)
     print("Resumed.")
     return 0
@@ -560,7 +578,8 @@ def register_exam(sub: argparse._SubParsersAction) -> None:
                           ("submit", cmd_exam_submit, "end the exam now and grade it"),
                           ("grade", cmd_exam_grade, "grade now (normally the proctor does this)"),
                           ("retake", cmd_exam_retake, "same exam again from its starting point"),
-                          ("resume", cmd_exam_resume, "resume after the host restarted"),
+                          ("pause", cmd_exam_pause, "stop the clock and suspend the nodes"),
+                          ("resume", cmd_exam_resume, "resume a paused exam, or after the host restarted"),
                           ("abandon", cmd_exam_abandon, "give up this session")):
         p = esub.add_parser(name, help=hlp)
         p.set_defaults(func=fn)
