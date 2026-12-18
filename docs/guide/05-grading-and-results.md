@@ -74,6 +74,8 @@ When a check **passed before the reboot but failed after it**, the results add t
 ## The results screen
 
 - **Score** out of 300, with **PASS** or **FAIL** against the pass mark of 210.
+- **Grading history:** which grading this is (*Grading 2 of 2*) and the score of every grading of this exam. An exam is graded again each time you continue it and submit again.
+- **Two ways on:** *Retake same exam* and *Continue from submission* (see below).
 - **By difficulty:** points earned out of points possible for easy, medium and hard tasks.
 - **By domain:** the same for each objective domain, such as "Manage security".
 - **Incidents:** anything unusual that happened to a node, explained in one line (see below).
@@ -83,8 +85,27 @@ When a check **passed before the reboot but failed after it**, the results add t
 | Key | What it does |
 |---|---|
 | `v` | The selected task's solution: a step-by-step answer with references to Red Hat's documentation. |
-| `t` | Retake the same exam: same tasks, same details, back to the exam's starting point. |
+| `t` | Retake the same exam: same tasks, same details, back to the exam's starting point, with the full time. |
+| `c` | Continue the exam from where you submitted it (see below). |
+| `g` | Grading history: pick any grading of this exam to see its checks. |
 | Escape | Back to the home screen. |
+
+The Exam Desk shows the same two buttons, and the grading history, under the score once the exam is graded.
+
+### Continuing from where you submitted
+
+When you submit (or the time runs out), autorelabel saves the whole lab exactly as it is before grading: disks, memory and running programs. **Continue from submission** puts every node back to that moment, and the clock runs again with the time you had left. The time between the submission and the continue isn't counted. Open shells close, since the nodes are reverted: open new ones.
+
+Submit again and your work is graded again. The earlier grading isn't lost: it moves to `.workspace/sessions/<session>/gradings/<n>/`, and the results screen (`g`) and the Exam Desk list every grading with its score.
+
+You can't continue an exam when:
+
+- no time was left when it ended;
+- you prepared a retake, another exam or a practice on the lab since. These replace the saved submission;
+- saving the lab failed at the submission (low disk space, for example). Grading goes on regardless.
+
+> **Is continuing like the real exam?**
+> No. The real exam ends when you submit. Continue is for practice: finish what you ran out of time for, or fix what the grader found, and grade it again.
 
 > **What are the incidents in my results?**
 > Events that affected a node, recorded so you can understand your score. For example: the node was powered off at grading time and was powered on; it didn't shut down and was hard-reset; it had to be restarted during the reboot; you used *Reset to exam start* on it; or the grader lost access to it during the exam. Incidents don't cost points by themselves.

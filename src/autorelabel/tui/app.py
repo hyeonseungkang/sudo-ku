@@ -210,6 +210,18 @@ class AutorelabelApp(App[None]):
         self.push_screen(OperationScreen("Retake: same tasks, fresh start", fn, cancellable=False),
                          lambda s: s and self.show_instructions(s))
 
+    def continue_exam(self, sess: S.Session) -> None:
+        """Carry a graded exam on from where it was submitted (see Engine.continue_exam)."""
+        def fn(step, line, cancel):
+            return Engine().continue_exam(sess, on_step=step)
+
+        def done(s: S.Session | None) -> None:
+            if s and s.state == S.IN_PROGRESS:
+                self.pop_to_home()
+                self.push_screen(ExamScreen(s))
+
+        self.push_screen(OperationScreen("Continuing your exam from where you submitted", fn, cancellable=False), done)
+
     async def action_quit(self) -> None:
         """Ctrl+Q quits, except in a terminal, where it belongs to the program (XON, vim)."""
         from .term import TermView

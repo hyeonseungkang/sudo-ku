@@ -94,10 +94,11 @@ The passwords are short made-up words with two digits, such as `kimuve47`, chose
 
 ## Snapshots
 
-autorelabel keeps two snapshots of the lab:
+autorelabel keeps these snapshots of the lab:
 
 - **baseline:** the clean, freshly built lab. Every new exam starts from it, so nothing from an earlier exam carries over.
 - **exam start:** the lab right after this exam's tasks were set up. **Retake** and **Reset to exam start** go back to it.
+- **pre-submit:** the lab as you submitted your last exam, memory included. **Continue from submission** goes back to it. It takes about as much disk space as the VMs' memory, and is deleted when the next exam, retake or practice is prepared.
 
 > **How much disk space does the lab use?**
 > The VM disks only use the space actually written to them, so the whole lab, its snapshots and the box usually fit well within the 30 GB the requirements mention (40 GB for RHCE, which has more VMs and downloads its Ansible content).

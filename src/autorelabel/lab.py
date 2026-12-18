@@ -472,6 +472,16 @@ class Lab:
             if not res.ok:
                 raise LabError(f"snapshot of {v.name} failed: {res.tail(3)}")
 
+    def snapshot_live(self, name: str, description: str = "") -> None:
+        """Snapshot of every VM as it is, memory included: running programs and unsaved state come
+        back with a revert. The VMs are left as they were (suspended ones stay suspended)."""
+        for v in self.vms:
+            if name in self.hv.snapshots(v.domain):
+                self.hv.snapshot_delete(v.domain, name)
+            res = self.hv.snapshot_create(v.domain, name, description)
+            if not res.ok:
+                raise LabError(f"snapshot of {v.name} failed: {res.tail(3)}")
+
     def start_all(self, names: list[str] | None = None) -> None:
         if any(self.hv.state(self.vm(n).domain)[0] in ("shut off", "crashed", "paused") for n in names or self.names()):
             self.guard_hypervisors()

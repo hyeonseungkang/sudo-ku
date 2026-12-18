@@ -44,10 +44,30 @@ def snapshot(load_session: Callable[[], S.Session | None], get_engine: Callable[
                          if isinstance(h, dict) and h.get("grader_access") is False)
     out["unreachable"] = unreachable
     if sess.state == S.GRADED:
-        results = read_json(sess.results_file, default={}) or {}
-        out["result"] = {"score": results.get("scaled_score"), "passed": bool(results.get("passed")),
-                         "passMark": results.get("pass_mark", 210), "total": results.get("total_points", 300)}
+        out["result"] = _result(sess, eng, previous.get("result") if same else None)
     return out
+
+
+def _result(sess: S.Session, eng: Any, previous: dict[str, Any] | None) -> dict[str, Any]:
+    """The latest grading, every earlier one, and whether the exam can be carried on from where it
+    was submitted. That last asks the hypervisor, so it is asked once per grading, not every second."""
+    from ..grader import all_gradings
+
+    history = all_gradings(sess)
+    latest = history[-1]["results"] if history else {}
+    gradings = [{"number": g["number"], "score": g["results"].get("scaled_score"),
+                 "passed": bool(g["results"].get("passed")), "gradedAt": g["results"].get("graded_at"),
+                 "current": bool(g.get("current"))} for g in history]
+    if previous and previous.get("gradings") == gradings and "continueWhy" in previous:
+        why = previous["continueWhy"]
+    else:
+        try:
+            why = eng.can_continue(sess) if eng is not None else "The lab can't be checked right now."
+        except Exception as exc:
+            why = f"Could not check the lab: {exc}"
+    return {"score": latest.get("scaled_score"), "passed": bool(latest.get("passed")),
+            "passMark": latest.get("pass_mark", 210), "total": latest.get("total_points", 300),
+            "gradings": gradings, "continueWhy": why}
 
 
 def _tasks(eng: Any, sess: S.Session) -> list[dict[str, Any]]:

@@ -485,7 +485,7 @@ def write_report(session: Session, bank: Bank, results: dict[str, Any]) -> str:
     atomic_write_json(session.results_file, results)
     append_line(paths.HISTORY_FILE, json.dumps({
         "session": r["session"], "exam": r["exam"], "mode": r["mode"], "score": r["scaled_score"],
-        "passed": r["passed"], "graded_at": r["graded_at"],
+        "passed": r["passed"], "graded_at": r["graded_at"], "grading": r.get("grading", 1),
         "objectives": {o: (t["points"] / t["points_possible"] if t["points_possible"] else 0)
                        for t in r["tasks"] for o in t["objectives"]},
         # which tasks, and how each went: what "this task came up recently" and a history view need
@@ -545,3 +545,49 @@ def objective_recency(exam: str) -> dict[str, float]:
         out[o] = 2.0 if o not in seen else min(2.0, seen[o] * 0.4)
     return out
 
+
+
+# --- grading history of one session ------------------------------------------------------------
+# "Continue the exam" carries a graded exam on from where it was submitted; the grading it had is
+# moved to gradings/<n>/ first, so submitting again grades afresh and every grading stays readable.
+GRADINGS_DIR = "gradings"
+
+
+def gradings(session: Session) -> list[dict[str, Any]]:
+    """The session's earlier gradings, oldest first: {"number", "results", "report"}."""
+    base = session.dir / GRADINGS_DIR
+    if not base.is_dir():
+        return []
+    out = []
+    for d in sorted((d for d in base.iterdir() if d.is_dir() and d.name.isdigit()), key=lambda d: int(d.name)):
+        results = read_json(d / "results.json", default=None)
+        if isinstance(results, dict) and isinstance(results.get("tasks"), list):
+            report = d / "report.md"
+            out.append({"number": int(d.name), "results": results,
+                        "report": report.read_text(encoding="utf-8") if report.exists() else ""})
+    return out
+
+
+def all_gradings(session: Session) -> list[dict[str, Any]]:
+    """Every grading of the session, oldest first; the latest (results.json) is marked current."""
+    out = [{**g, "current": False} for g in gradings(session)]
+    results = read_json(session.results_file, default=None)
+    if isinstance(results, dict) and isinstance(results.get("tasks"), list):
+        report = session.report_file.read_text(encoding="utf-8") if session.report_file.exists() else ""
+        out.append({"number": int(results.get("grading") or len(out) + 1), "results": results, "report": report,
+                    "current": True})
+    return out
+
+
+def archive_grading(session: Session) -> int:
+    """Move the latest grading (results, report, checkpoint) into the history. Returns its number."""
+    base = session.dir / GRADINGS_DIR
+    taken = [int(d.name) for d in base.iterdir() if d.name.isdigit()] if base.is_dir() else []
+    number = max(taken, default=0) + 1
+    target = base / str(number)
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("results.json", "report.md", "grading.json", "grading-progress.json"):
+        f = session.dir / name
+        if f.exists():
+            f.replace(target / name)
+    return number

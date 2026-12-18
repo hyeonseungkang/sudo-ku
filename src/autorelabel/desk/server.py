@@ -442,6 +442,27 @@ class Desk:
                         job = asyncio.create_task(asyncio.to_thread(eng.grade, S.load(sess.id)))
                         self._jobs.add(job)
                         job.add_done_callback(self._jobs.discard)
+            elif do == "retake":
+                if sess.state != S.GRADED:
+                    return {"error": "Only a graded exam can be taken again."}
+                await self._broadcast({"busy": "Retake: restoring the exam's starting point…"})
+                try:
+                    await asyncio.to_thread(self._engine().retake, sess)
+                finally:
+                    await self._broadcast({"busy": ""})
+            elif do == "continue":
+                eng = self._engine()
+                why = await asyncio.to_thread(eng.can_continue, sess)
+                if why:
+                    return {"error": why}
+                await self._broadcast({"busy": "Continuing: putting every node back as you submitted it…"})
+                try:
+                    await asyncio.to_thread(eng.continue_exam, sess)
+                finally:
+                    await self._broadcast({"busy": ""})
+                for term in self.terminals.values():
+                    term.close()            # their connections died with the reverted VMs
+                self.terminals.clear()
             elif do == "code":
                 url = await asyncio.to_thread(self._engine().code_server_url, sess)
                 return {"codeServer": url}
