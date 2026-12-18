@@ -23,6 +23,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.deploy.cron-access": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "fc96330950ba",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.deploy.cron-system": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -44,6 +56,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.deploy.default-kernel": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8cbf85ceaadf",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -80,6 +104,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.deploy.install-from-url": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "f3bf62de9ef3",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -128,6 +164,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.deploy.timer-interval": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8fcf51560c90",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -839,6 +887,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.software.disable-repo": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "3ba000471841",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.software.flatpak-ref-swap": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -884,6 +944,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.software.iso-local-repo": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "40b54df1ecfb",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },

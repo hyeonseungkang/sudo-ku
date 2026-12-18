@@ -1,0 +1,37 @@
+title: Disable a repository without removing it
+primary: rhcsa.software.rpm-repos
+objectives: [rhcsa.software.rpm-repos]
+facets: [rhcsa.software.rpm-repos:repo-disable]
+difficulty: easy
+difficulty_reason: One repository setting; the traps are deleting the file or disabling it for one command only.
+estimated_minutes: 3
+node: node2
+params:
+  word: {pool: words}
+
+prompt: |
+  node2 has a repository with the id `{{word}}-legacy`. It must no longer be used, but its
+  definition must be kept on the system so it can be switched on again later.
+
+  Disable the repository `{{word}}-legacy` permanently. Do not delete its repository file.
+
+requirements:
+  R1: "{{word}}-legacy is disabled"
+  R2: "its repository file is still there"
+
+checks:
+  - id: disabled
+    covers: [R1]
+    desc: "dnf lists {{word}}-legacy as disabled"
+    run: |
+      out="$(dnf -q repolist --disabled 2>/dev/null)"
+      grep -qE '^{{word}}-legacy([[:space:]]|$)' <<<"$out"
+  - id: kept
+    guard: true
+    covers: [R2]
+    desc: "/etc/yum.repos.d/{{word}}-legacy.repo still defines it"
+    run: grep -q '^\[{{word}}-legacy\]' /etc/yum.repos.d/{{word}}-legacy.repo
+
+references:
+  - "RHEL 10: Managing software with the DNF tool > Managing custom software repositories (enabling and disabling)"
+  - "man dnf.conf(5) (enabled), man dnf(8) (config-manager)"

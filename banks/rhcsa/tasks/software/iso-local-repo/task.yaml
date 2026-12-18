@@ -1,0 +1,74 @@
+title: Use an ISO image as a local repository
+primary: rhcsa.software.rpm-repos
+objectives: [rhcsa.software.rpm-repos, rhcsa.storage.mount-uuid-label, rhcsa.software.rpm-packages]
+facets:
+  - rhcsa.software.rpm-repos:repo-local-media
+  - rhcsa.software.rpm-repos:repo-gpg
+  - rhcsa.software.rpm-packages:rpm-install
+difficulty: hard
+difficulty_reason: >
+  A persistent loop mount of an image file, a repository with a file:// URL that points into it,
+  signature checking with a local key, then an installation from it: every step depends on the one
+  before, and a mount that does not survive the reboot breaks the repository.
+estimated_minutes: 10
+node: node1
+params:
+  word: {pool: words}
+  pkg: {choice: [units, dos2unix, ftp]}
+
+prompt: |
+  The file `/root/{{word}}-media.iso` on node1 is an installation medium: its top directory is a
+  package repository.
+
+  1. Mount the image at `/mnt/{{word}}-media` (read-only), automatically at every boot.
+  2. Configure a repository with the id `{{word}}-media` that installs packages from the mounted
+     medium. Package signatures must be checked with the key
+     `/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release`.
+  3. Install the package `{{pkg}}`.
+
+requirements:
+  R1: "the image is mounted at /mnt/{{word}}-media after a reboot"
+  R2: "repository {{word}}-media uses file:///mnt/{{word}}-media with signature checking"
+  R3: "the repository works and {{pkg}} is installed"
+
+checks:
+  - id: mounted
+    covers: [R1]
+    desc: "/root/{{word}}-media.iso is mounted at /mnt/{{word}}-media"
+    run: |
+      test "$(findmnt -no FSTYPE /mnt/{{word}}-media)" = iso9660
+      src="$(findmnt -no SOURCE /mnt/{{word}}-media)"
+      test "$(losetup -nO BACK-FILE "$src" | sed 's/[[:space:]]*$//')" = /root/{{word}}-media.iso
+  - id: repo
+    covers: [R2]
+    desc: "[{{word}}-media] baseurl=file:///mnt/{{word}}-media, enabled, gpgcheck on with the key"
+    run: |
+      python3 - <<'PY'
+      import configparser, glob, sys
+      for p in glob.glob("/etc/yum.repos.d/*.repo"):
+          cp = configparser.ConfigParser(interpolation=None, strict=False)
+          try:
+              cp.read(p)
+          except configparser.Error:
+              continue
+          if cp.has_section("{{word}}-media"):
+              s = cp["{{word}}-media"]
+              urls = s.get("baseurl", "").replace(",", " ").split()
+              ok = any(u.rstrip("/") == "file:///mnt/{{word}}-media" for u in urls) \
+                  and s.get("enabled", "1").strip() in ("1", "yes", "true", "True") \
+                  and s.get("gpgcheck", "1").strip() not in ("0", "no", "false", "False") \
+                  and "/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release" in s.get("gpgkey", "")
+              sys.exit(0 if ok else 1)
+      sys.exit(1)
+      PY
+  - id: installed
+    covers: [R3]
+    desc: "{{pkg}} is installed and the media repository offers it"
+    run: |
+      rpm -q {{pkg}} >/dev/null
+      out="$(dnf -q --disablerepo='*' --enablerepo='{{word}}-media' repoquery {{pkg}} 2>/dev/null)"
+      grep -q '^{{pkg}}-' <<<"$out"
+
+references:
+  - "RHEL 10: Managing software with the DNF tool > Creating a local repository from an installation medium"
+  - "man mount(8) (loop), man fstab(5), man dnf.conf(5) (baseurl, gpgcheck, gpgkey)"
