@@ -245,11 +245,8 @@
   function renderStage() {
     const stage = $('stage');
     if (state.state === 'graded' && state.result) {
-      if (unchanged(stage, ['graded', state.result.score])) return;
-      const r = state.result, n = el('div', 'stage-note');
-      n.append(el('h2', '', `${Math.round(r.score)} of ${r.total}: ${r.passed ? '✓ Pass' : '✗ Fail'}`),
-               el('p', '', `The pass mark is ${r.passMark}. See every check of this attempt in the results dashboard (./autorelabel dashboard, or o on Progress and history), or in autorelabel itself.`));
-      stage.replaceChildren(n); return;
+      if (unchanged(stage, ['graded', state.result, busy])) return;
+      stage.replaceChildren(gradedNote(state.result)); return;
     }
     if (state.state === 'grading') { if (unchanged(stage, ['grading'])) return; stage.replaceChildren(stageNote('Grading.', 'Every node reboots first, then each task is checked. You can close this window: autorelabel finishes on its own.')); return; }
     const mine = (state.terminals || []).filter((t) => t.node === currentNode);     // an ended shell stays until closed
@@ -273,6 +270,40 @@
     stage.dataset.sig = '';
     if (stage.children.length !== shown.length || shown.some((t, i) => stage.children[i] !== t.root)) stage.replaceChildren(...shown.map((t) => t.root));
     for (const t of shown) { t.update(); t.fit(); }
+  }
+  // the score, every grading of this exam, and the two ways on: retake from the start, or carry on
+  // from where it was submitted (the lab keeps itself as submitted, memory included)
+  function gradedNote(r) {
+    const n = el('div', 'stage-note graded');
+    n.append(el('h2', '', `${Math.round(r.score)} of ${r.total}: ${r.passed ? '✓ Pass' : '✗ Fail'}`),
+             el('p', '', `The pass mark is ${r.passMark}. Every check of this attempt is in autorelabel and in the results dashboard (./autorelabel dashboard).`));
+    const gradings = r.gradings || [];
+    if (gradings.length > 1) {
+      const list = el('ol', 'gradings'); list.setAttribute('aria-label', 'Grading history');
+      for (const g of gradings) {
+        const when = g.gradedAt ? new Date(g.gradedAt * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+        const li = el('li', g.current ? 'current' : '');
+        li.append(el('b', '', `Grading ${g.number}`), el('span', g.passed ? 'ok' : 'bad', ` ${Math.round(g.score)} ${g.passed ? '✓ pass' : '✗ fail'}`),
+                  el('span', 'muted', ` · ${when}${g.current ? ' · latest' : ''}`));
+        list.append(li);
+      }
+      n.append(el('h3', '', 'Grading history'), list);
+    }
+    const actions = el('div', 'graded-actions');
+    const retake = el('button', 'btn primary', 'Retake the same exam'); retake.type = 'button';
+    retake.disabled = !!busy;
+    retake.onclick = () => confirmThen('Retake the same exam?', 'The same tasks from the exam’s starting point, with the full time.',
+      'Your work on the lab is gone, and this exam can no longer be continued from where you submitted it. Its gradings stay in your history.',
+      'Retake', () => send({do: 'retake'}));
+    const go = el('button', 'btn', 'Continue from where you submitted'); go.type = 'button';
+    go.disabled = !!busy || !!r.continueWhy;
+    go.onclick = () => confirmThen('Continue the exam?', `Every node goes back to exactly how it was when you submitted: files, services and running programs. The clock runs again${state.timed ? ` with ${fmt(state.remaining)} left` : ''}.`,
+      'Open shells close (the nodes are reverted): open new ones. This grading is kept, and submitting again grades your work again.',
+      'Continue', () => send({do: 'continue'}));
+    actions.append(retake, go);
+    n.append(actions);
+    if (r.continueWhy) n.append(el('p', 'muted small', r.continueWhy));
+    return n;
   }
   function attachTile(info, focus) {
     if (tiles.has(info.id)) { if (focus) { renderNodes(); renderStage(); tiles.get(info.id).term.focus(); } return; }

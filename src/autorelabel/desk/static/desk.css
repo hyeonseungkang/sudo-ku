@@ -152,6 +152,14 @@ body:not(.in-app) {background: var(--mast)}
 .stage.two.rows {grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr)}
 .stage-note {display: grid; place-content: center; text-align: center; color: var(--muted); padding: 24px}
 .stage-note h2 {font-family: var(--display); font-weight: 500; font-size: 20px; color: var(--text); margin: 0 0 6px}
+.stage-note.graded {justify-items: center}
+.stage-note.graded h3 {margin: 16px 0 6px; font-family: var(--display); font-weight: 500; font-size: 16px; color: var(--text)}
+.gradings {margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; text-align: left}
+.gradings li {padding: 4px 12px; border-left: 3px solid var(--rule); color: var(--text)}
+.gradings li.current {border-left-color: var(--primary); background: var(--selected)}
+.gradings .ok {color: var(--ok)} .gradings .bad {color: var(--bad)}
+.graded-actions {display: flex; gap: 12px; justify-content: center; margin-top: 18px}
+.small {font-size: 13px; max-width: 60ch}
 .tile {display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-height: 0; background: var(--term-bg); border: 1px solid var(--term-rule);
        border-radius: var(--radius); color: var(--term-text); overflow: hidden}
 .tile.focus {border-color: var(--info); box-shadow: 0 0 0 1px var(--info)}
