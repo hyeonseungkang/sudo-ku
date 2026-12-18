@@ -3,10 +3,10 @@
 Objectives are verbatim from Red Hat's exam page (https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam), checked 2026-10-03.
 Every objective line is split into independently testable *facets*.
 
-- **102** tasks
+- **127** tasks
 - **62/62** objective lines have a primary task
 - **62/62** objective lines have 2+ tasks
-- **138/139** facets covered
+- **168/169** facets covered
 
 Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ self-tested on a real RHEL 10 VM
 
@@ -15,10 +15,11 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Access a shell prompt and issue commands with correct syntax
 
 - compose commands with options/arguments to produce a required result: 🟢 `find-copy-files`, 🟢 `ssh-remote-command`
+- set aliases, shell variables and exported environment variables in startup files: 🟡 `shell-environment`
 
 ### ✅ Use input-output redirection (>, >>, |, 2>, etc.)
 
-- overwrite a file with command output (>): 🟡 `find-log-messages`, 🟢 `grep-save-lines`, 🟢 `redirection`
+- overwrite a file with command output (>): 🟡 `find-log-messages`, 🟡 `archive-xz-exclude`, 🟡 `find-attributes`, 🟡 `grep-recursive`, 🟢 `grep-save-lines`, 🟢 `redirection`, 🟢 `sed-replace`
 - append command output to a file (>>): 🟢 `redirection`
 - pipe output between commands (|): 🟢 `redirection`
 - capture or discard standard error (2>): 🟢 `redirection`
@@ -27,13 +28,15 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Use grep and regular expressions to analyze text
 
 - select lines matching a fixed pattern: 🟢 `grep-save-lines`
-- use anchors, character classes or extended regex: 🟡 `grep-regex`
-- save matching lines to a file in original order: 🟡 `grep-regex`, 🟢 `grep-save-lines`
+- use anchors, character classes or extended regex: 🟡 `grep-recursive`, 🟡 `grep-regex`
+- save matching lines to a file in original order: 🟡 `grep-recursive`, 🟡 `grep-regex`, 🟢 `grep-save-lines`
+- match regardless of case (-i): 🟡 `grep-recursive`
+- search every file under a directory (-r): 🟡 `grep-recursive`
 
 ### ✅ Access remote systems using SSH
 
 - run a command on a remote system over SSH: 🟢 `secure-copy`, 🟢 `ssh-remote-command`
-- log in to a remote system as a specific user: 🟡 `ssh-keys`
+- log in to a remote system as a specific user: 🟡 `ssh-keys`, 🟡 `ssh-root-login`
 
 ### ✅ Log in and switch users in multi-user targets
 
@@ -47,10 +50,12 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - extract an archive to a given directory: 🟢 `archive-gzip-extract`
 - compress or uncompress a single file with gzip/gunzip: 🟢 `compress-files`
 - compress or uncompress a single file with bzip2/bunzip2: 🟢 `compress-files`
+- create an xz-compressed archive and exclude files by pattern: 🟡 `archive-xz-exclude`
 
 ### ✅ Create and edit text files
 
-- create or modify a text file with exact content: 🟢 `edit-as-user`, 🟢 `info-date-format`
+- create or modify a text file with exact content: 🟢 `edit-as-user`, 🟢 `info-date-format`, 🟡 `shell-environment`
+- change text non-interactively with sed: 🟢 `sed-replace`
 
 ### ✅ Create, delete, copy, and move files and directories
 
@@ -59,6 +64,8 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - move or rename files: 🟢 `tidy-files`
 - delete files and directories selectively: 🟢 `tidy-files`
 - locate files by owner, size or name and act on them: 🟢 `find-copy-files`, 🟡 `fix-broken-link`
+- find files by size, modification time or permission bits: 🟡 `find-attributes`
+- copy without overwriting existing files: 🟢 `copy-no-clobber`
 
 ### ✅ Create hard and soft links
 
@@ -82,11 +89,13 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Configure access to RPM repositories
 
 - configure BaseOS and AppStream repositories from a URL: 🟢 `configure-repos`
-- configure GPG checking/keys for a repository: 🟡 `update-from-repo`, 🟢 `configure-repos`
+- configure GPG checking/keys for a repository: 🟡 `update-from-repo`, 🟢 `configure-repos`, 🔴 `iso-local-repo`
+- configure a repository from local installation media (ISO image): 🔴 `iso-local-repo`
+- disable a configured repository persistently: 🟢 `disable-repo`
 
 ### ✅ Install and remove RPM software packages
 
-- install packages: 🟢 `at-job`, 🟢 `install-local-rpm`, 🟡 `acl-access`, 🟡 `nfs-mount`, 🟡 `vfat-uuid`, 🟡 `flatpak-remote-install`, 🟢 `install-remove-packages`
+- install packages: 🟢 `at-job`, 🟢 `install-from-url`, 🟢 `install-local-rpm`, 🟡 `acl-access`, 🟡 `nfs-mount`, 🟡 `vfat-uuid`, 🟡 `ftp-server`, 🟡 `flatpak-remote-install`, 🟢 `install-remove-packages`, 🔴 `iso-local-repo`, 🔴 `vdo-volume`
 - remove packages: 🟢 `install-remove-packages`
 - install a package group: 🟢 `package-group`
 
@@ -107,7 +116,8 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Conditionally execute code (use of: if, test, [], etc.)
 
 - branch on a test/[ ] condition: 🟡 `file-loop`, 🟡 `path-type`, 🟡 `user-lookup`
-- branch on a command's exit status and set exit codes: 🟡 `path-type`, 🟡 `user-lookup`
+- branch on a command's exit status and set exit codes: 🟡 `arg-transform`, 🟡 `path-type`, 🟡 `user-lookup`, 🟡 `yes-no-prompt`
+- branch on several patterns with case: 🟡 `yes-no-prompt`
 
 ### ✅ Use Looping constructs (for, etc.) to process file, command line input
 
@@ -116,8 +126,10 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 ### ✅ Process script inputs ($1, $2, etc.)
 
-- use positional parameters: 🟡 `arg-loop`, 🟡 `path-type`, 🟡 `user-lookup`
-- validate the number of arguments ($#): 🟡 `user-lookup`
+- use positional parameters: 🟡 `arg-loop`, 🟡 `arg-transform`, 🟡 `path-type`, 🟡 `user-lookup`
+- validate the number of arguments ($#): 🟡 `arg-transform`, 🟡 `user-lookup`
+- reorder or transform positional parameters: 🟡 `arg-transform`
+- read input from the user (read): 🟡 `yes-no-prompt`
 
 ### ✅ Processing output of shell commands within a script
 
@@ -151,11 +163,13 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 - select a specific tuned profile: 🟢 `tuned-profile`
 - apply the recommended tuned profile: 🟢 `tuned-profile`, 🟢 `tuned-recommended`
+- set kernel tunables persistently (sysctl.d): 🟢 `sysctl-forwarding`
 
 ### ✅ Locate and interpret system log files and journals
 
 - filter the journal by unit, priority or time: 🟡 `find-log-messages`, 🟡 `journal-size-limit`, 🟢 `persistent-journal`
-- find information in /var/log files: 🟡 `find-log-messages`
+- find information in /var/log files: 🟡 `find-log-messages`, 🟡 `rsyslog-rule`
+- send messages to a file with an rsyslog rule: 🟡 `rsyslog-rule`
 
 ### ✅ Preserve system journals
 
@@ -164,6 +178,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Start, stop, and check the status of network services
 
 - start, stop and check network services: 🟢 `services-enable`, 🟡 `network-service-control`
+- install, configure and open a network service: 🟡 `ftp-server`
 
 ### ✅ Securely transfer files between systems
 
@@ -174,7 +189,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 ### ✅ List, create, and delete partitions on GPT disks
 
-- create GPT partitions of a given size: 🟡 `xfs-and-ext4`, 🟡 `gpt-partitions`, 🟡 `swap-partition`
+- create GPT partitions of a given size: 🟡 `xfs-and-ext4`, 🟡 `gpt-partitions`, 🟡 `swap-partition`, 🔴 `vdo-volume`
 - delete a partition: 🟡 `gpt-partitions`
 
 ### ✅ Create and remove physical volumes
@@ -184,7 +199,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 ### ✅ Assign physical volumes to volume groups
 
-- create a volume group (including a specific extent size): 🔴 `lvm-create`
+- create a volume group (including a specific extent size): 🔴 `lvm-create`, 🔴 `vdo-volume`
 - add a physical volume to an existing volume group: 🔴 `extend-ext4`, 🟡 `pv-remove`, 🟡 `vg-extend`
 
 ### ✅ Create and delete logical volumes
@@ -192,16 +207,19 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - create a logical volume by size: 🟡 `swap-lv`
 - create a logical volume by number of extents: 🔴 `lvm-create`
 - delete a logical volume: 🟢 `lv-delete`
+- create a VDO logical volume: 🔴 `vdo-volume`
+- create a thin pool and thin volumes: 🔴 `thin-provision`
+- rename a logical volume: 🔴 `thin-provision`
 
 ### ✅ Configure systems to mount file systems at boot by universally unique ID (UUID) or label
 
-- persistent mount by UUID: 🟡 `vfat-uuid`, 🔴 `boot-emergency-fstab`, 🔴 `lvm-create`
+- persistent mount by UUID: 🟡 `vfat-uuid`, 🔴 `boot-emergency-fstab`, 🔴 `lvm-create`, 🔴 `thin-provision`
 - persistent mount by file system label: 🟡 `mount-label`
 
 ### ✅ Add new partitions and logical volumes, and swap to a system non-destructively
 
 - add a partition alongside existing ones without data loss: 🟡 `gpt-partitions`, 🟡 `mount-label`, 🟡 `swap-partition`, 🟡 `vg-extend`
-- add a logical volume to a VG in use: 🟡 `swap-lv`
+- add a logical volume to a VG in use: 🟡 `swap-lv`, 🔴 `thin-provision`
 - add persistent swap on a partition: 🟡 `swap-partition`
 - add persistent swap on a logical volume: 🟡 `swap-lv`
 
@@ -211,7 +229,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 - create and mount a VFAT file system: 🟡 `vfat-uuid`
 - create and mount an ext4 file system: 🟡 `xfs-and-ext4`, 🟡 `mount-label`
-- create and mount an XFS file system (>= 300 MB on RHEL 10): 🟡 `xfs-and-ext4`, 🔴 `lvm-create`
+- create and mount an XFS file system (>= 300 MB on RHEL 10): 🟡 `xfs-and-ext4`, 🔴 `lvm-create`, 🔴 `thin-provision`, 🔴 `vdo-volume`
 
 ### ✅ Mount and unmount network file systems using NFS
 
@@ -234,6 +252,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - restrict deletion with the sticky bit: 🟡 `collaborative-dir`
 - grant access with POSIX ACLs: 🟡 `acl-access`
 - diagnose and fix wrong ownership/permissions: 🔴 `fix-home-access`
+- remove or deny ACL entries and limit them with the mask: 🔴 `acl-revoke`
 
 ## Deploy, configure, and maintain systems
 
@@ -243,10 +262,12 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - schedule a recurring job in a user crontab: 🟢 `cron-user`, 🟡 `nice-cron-job`
 - schedule a system cron job: 🟢 `cron-system`, 🔴 `memory-hog-respawn`
 - schedule with a systemd timer unit: 🟡 `systemd-timer`
+- schedule with a monotonic (interval) systemd timer: 🟡 `timer-interval`
+- control which users may use cron: 🟢 `cron-access`
 
 ### ✅ Start and stop services and configure services to start automatically at boot
 
-- enable a service at boot: 🟢 `at-job`, 🟢 `chrony-client`, 🟢 `services-enable`, 🟡 `systemd-timer`, 🔴 `selinux-port-web`
+- enable a service at boot: 🟢 `at-job`, 🟢 `chrony-client`, 🟢 `services-enable`, 🟡 `systemd-timer`, 🟡 `timer-interval`, 🟡 `ftp-server`, 🔴 `selinux-port-web`
 - disable or mask a service: 🟢 `services-enable`, 🟡 `cpu-hog`, 🟡 `network-service-control`
 
 ### ✅ Configure systems to boot into a specific target automatically
@@ -262,11 +283,13 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 - install/update from a remote repository: 🟡 `update-from-repo`
 - install from a local RPM file or local repository: 🟢 `install-local-rpm`
 - install from the Red Hat CDN (optional drill; requires your own subscription): *not yet covered* *(optional drill)*
+- install a package directly from a URL: 🟢 `install-from-url`
 
 ### ✅ Modify the system bootloader
 
 - add or remove kernel command-line arguments: 🟡 `kernel-args`, 🔴 `boot-emergency-kernel-arg`, 🟡 `selinux-enforcing-kernel-arg`
 - change GRUB settings such as the timeout: 🟢 `grub-timeout`
+- choose the default boot kernel: 🟡 `default-kernel`
 
 ## Manage basic networking
 
@@ -274,12 +297,14 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 - static IPv4 address, gateway and DNS: 🟡 `configure-node1`
 - static IPv6 address: 🟡 `ipv6-address`
+- additional IPv4 address on a connection: 🟡 `secondary-addresses`
+- IPv6 gateway and DNS server: 🟡 `secondary-addresses`
 
 ### ✅ Configure hostname resolution
 
 - set the persistent hostname: 🟡 `configure-node1`, 🟡 `dns-client`
 - static name resolution in /etc/hosts: 🟢 `hosts-file`
-- configure DNS servers/search domain: 🟡 `configure-node1`, 🟡 `dns-client`
+- configure DNS servers/search domain: 🟡 `configure-node1`, 🟡 `dns-client`, 🟡 `secondary-addresses`
 
 ### ✅ Configure network services to start automatically at boot
 
@@ -294,15 +319,17 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 ### ✅ Create, delete, and modify local user accounts
 
-- create a user with specific attributes (UID, shell, home, comment): 🟢 `create-users`
+- create a user with specific attributes (UID, shell, home, comment): 🔴 `selinux-home-root`, 🟢 `create-users`
 - modify an existing user: 🟢 `modify-delete-users`
 - delete a user (with or without home): 🟢 `modify-delete-users`
+- default files for new accounts (/etc/skel): 🟡 `new-account-policy`
 
 ### ✅ Change passwords and adjust password aging for local user accounts
 
 - set a user's password: 🔴 `root-password-reset`, 🟢 `create-users`, 🟡 `password-aging`
 - set password aging for an existing user: 🔴 `root-account-expired`, 🟡 `password-aging`
 - set password aging defaults for new users: 🟡 `password-aging`
+- password quality rules (pwquality): 🟡 `new-account-policy`
 
 ### ✅ Create, delete, and modify local groups and group memberships
 
@@ -319,7 +346,7 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 
 ### ✅ Configure firewall settings using firewall-cmd/firewalld
 
-- permanently allow a service: 🔴 `firewall-rich-rule`, 🟢 `firewall-services`, 🟡 `firewall-zone`
+- permanently allow a service: 🔴 `firewall-rich-rule`, 🟡 `ftp-server`, 🟢 `firewall-services`, 🟡 `firewall-zone`
 - permanently allow a port: 🟢 `firewall-services`, 🔴 `selinux-port-web`, 🔴 `selinux-ssh-port`
 - work with zones (default zone, interface binding): 🟡 `firewall-zone`
 
@@ -331,21 +358,24 @@ Legend: 🟢 easy (10 pts) · 🟡 medium (15 pts) · 🔴 hard (20 pts) · ✅ 
 ### ✅ Configure key-based authentication for SSH
 
 - generate a key pair and authorize it on another system: 🔴 `ssh-key-only-user`, 🟡 `ssh-keys`
+- control how root may log in over SSH: 🟡 `ssh-root-login`
 
 ### ✅ Set enforcing and permissive modes for SELinux
 
 - set enforcing mode persistently: 🟢 `selinux-enforcing`, 🟡 `selinux-enforcing-kernel-arg`
 - set permissive mode persistently: 🟢 `selinux-permissive`
+- make a single SELinux domain permissive: 🟢 `selinux-permissive-domain`
 
 ### ✅ List and identify SELinux file and process context
 
-- identify a file's SELinux context: 🟢 `selinux-contexts`, 🟡 `selinux-fcontext-web`
+- identify a file's SELinux context: 🟢 `selinux-contexts`, 🟡 `selinux-fcontext-web`, 🔴 `selinux-home-root`
 - identify a process's SELinux context: 🟢 `selinux-contexts`
 
 ### ✅ Restore default file contexts
 
-- restore default contexts with restorecon: 🔴 `fix-home-access`, 🟡 `selinux-fcontext-web`
+- restore default contexts with restorecon: 🔴 `fix-home-access`, 🟡 `selinux-fcontext-web`, 🔴 `selinux-home-root`
 - persistent file-context rule with semanage fcontext: 🟡 `selinux-fcontext-web`
+- label a new location like an existing one (equivalence or explicit types): 🔴 `selinux-home-root`
 
 ### ✅ Manage SELinux port labels
 

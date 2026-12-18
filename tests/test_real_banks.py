@@ -53,15 +53,17 @@ def test_no_exam_task_is_practically_never_drawn(exam):
     assert not rare, f"drawn in under {DRAW_FLOOR:.0%} of exams: {_listed(rare)}"
 
 
-# The ceiling does not hold, and no generator can make it: there are too few tasks.
-# 2026-11-12, 2,000 seeds. RHCSA: 1 task above 50%, storage.lvm-create at 74%, the only hard
-# storage task (10 hard tasks for 4 to 6 hard slots). RHCE: 8 above 50%, content.vault-users at
-# 79%: 51 tasks for 16 slots, so the average task is in 31% of exams whatever is done.
+# The ceiling does not hold for RHCE, and no generator can make it: there are too few tasks.
+# 2026-11-12, 2,000 seeds. RHCE: 8 above 50%, content.vault-users at 79%: 51 tasks for 16 slots,
+# so the average task is in 31% of exams whatever is done.
+# RHCSA held 1 task above 50% (storage.lvm-create, 74%) until 2026-12-07, when 25 new tasks
+# (VDO and thin volumes among them) brought it under: 2,000 seeds, the most frequent task is in
+# 40.3% of exams (software.flatpak-remote-install), the rarest in 4.6%.
 # Strict: when new tasks bring a bank under the ceiling, its mark must go.
-_TOO_FEW_TASKS = pytest.mark.xfail(strict=True, reason="too few tasks: RHCSA 1 above 50% (74%), RHCE 8 (79%)")
+_TOO_FEW_TASKS = pytest.mark.xfail(strict=True, reason="too few tasks: RHCE 8 above 50% (79%)")
 
 
-@pytest.mark.parametrize("exam", [pytest.param(e, marks=_TOO_FEW_TASKS) for e in EXAMS])
+@pytest.mark.parametrize("exam", [pytest.param(e, marks=_TOO_FEW_TASKS) if e == "rhce" else e for e in EXAMS])
 def test_no_task_is_in_most_exams(exam):
     common = {tid: s for tid, s in draw_shares(exam).items() if s > DRAW_CEILING}
     assert not common, f"drawn in over {DRAW_CEILING:.0%} of exams: {_listed(common)}"
@@ -70,7 +72,7 @@ def test_no_task_is_in_most_exams(exam):
 @pytest.mark.parametrize("exam", EXAMS)
 def test_the_most_frequent_task_does_not_creep_up(exam):
     """The ceiling test above is a known failure; this one keeps the number from getting worse."""
-    worst = {"rhcsa": 0.78, "rhce": 0.83}[exam]      # measured 74% and 79%
+    worst = {"rhcsa": 0.45, "rhce": 0.83}[exam]      # measured 40% and 79%
     common = {tid: s for tid, s in draw_shares(exam).items() if s > worst}
     assert not common, f"drawn in over {worst:.0%} of exams: {_listed(common)}"
 
