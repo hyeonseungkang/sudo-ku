@@ -84,6 +84,16 @@ No. Each exam draws 20 tasks worth 300 points within a fixed blueprint, randomis
 
 Not on purpose, just as in the real exam. If your computer sleeps, crashes or restarts, that time isn't counted (with the default settings), and you can resume where you were.
 
+### Do the lab VMs keep running after I quit?
+
+Yes, until you choose to shut them down. They keep using memory (about 2.5 GB with the *lite* profile). When you quit the text interface (**q**, **Ctrl+Q** or **Quit**) and no exam is running, being prepared or being graded, autorelabel asks. A prepared exam that hasn't started doesn't count: starting it boots the VMs first, before the clock starts.
+
+- **Shut down and quit** shuts the VMs down cleanly. A VM still running after two minutes is powered off. Disks, snapshots and results stay, and the next exam, retake or practice starts the VMs again.
+- **Quit, keep them running** leaves them on.
+- **Cancel** stays in autorelabel.
+
+autorelabel never shuts the VMs down without asking. If its terminal is closed or killed, the VMs keep running, and the next time you quit autorelabel asks about every lab VM that is running. While an exam is prepared, in progress, paused or being graded, quitting doesn't ask: the VMs must stay up for the proctor and the grader.
+
 ### Can I take an exam without the text interface?
 
 Yes. Every step has a command: `./autorelabel exam start rhcsa`, `exam tasks`, `ssh`, `console`, `exam submit`, `exam results`. See the [command reference](07-commands.md).
