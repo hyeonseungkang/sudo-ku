@@ -154,10 +154,25 @@ class AutorelabelApp(App[None]):
 
     def show_instructions(self, sess: S.Session) -> None:
         def go(start: bool | None) -> None:
-            if start:
-                Engine().start(sess)
+            if not start:
+                return
+            eng = Engine()
+            try:
+                stopped = eng.stopped_vms(sess)
+            except Exception:                 # the hypervisor could not be asked: start() tries again
+                stopped = ["?"]
+            if not stopped:
+                eng.start(sess)
                 self.push_screen(ExamScreen(S.load(sess.id)))
         self.push_screen(InstructionsScreen(sess), go)
+                return
+
+            def fn(step, line, cancel):       # the VMs were shut down (on quit): boot them, then the clock
+                Engine().start(S.load(sess.id), on_step=step)
+                return S.load(sess.id)
+
+            self.push_screen(OperationScreen("Starting your exam", fn, cancellable=False),
+                             lambda s: s and s.state == S.IN_PROGRESS and self.push_screen(ExamScreen(s)))
 
     def resume_session(self) -> None:
         sess = S.current()

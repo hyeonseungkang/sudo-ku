@@ -321,9 +321,24 @@ class Engine:
             remote.run_script(lab.target(n), cmd + "; dnf clean all >/dev/null 2>&1 || true\n", timeout=60)
 
     # --- the exam itself -----------------------------------------------------------------------
-    def start(self, sess: S.Session) -> None:
+    def stopped_vms(self, sess: S.Session) -> list[str]:
+        """The lab VMs of `sess` that are not running (shut down on quit, or after a host restart)."""
+        lab = self.lab(sess.exam)
+        up = set(lab.running())
+        return [n for n in lab.names() if n not in up]
+
+    def start(self, sess: S.Session, on_step: StepFn | None = None) -> None:
         if sess.state != S.READY:
             raise EngineError(f"cannot start from state {sess.state}", user_fixable=True)
+        if self.stopped_vms(sess):
+            # before the clock: the boot is not exam time
+            (on_step or (lambda s: None))("Starting the lab VMs")
+            lab = self.lab(sess.exam)
+            lab.prepare_host()
+            lab.start_all()
+            missing = lab.wait_all([n for n in lab.names() if n not in sess.broken_nodes], timeout=600)
+            if missing:
+                raise EngineError(f"{', '.join(missing)} did not start", "Try again; if it persists: Lab → Rebuild.")
         sess.started = time.time()
         sess.transition(S.IN_PROGRESS)
         sess.tick()

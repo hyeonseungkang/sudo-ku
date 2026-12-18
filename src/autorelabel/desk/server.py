@@ -391,7 +391,11 @@ class Desk:
                 sess.save()
             elif do == "begin":
                 if sess.state == S.READY:
-                    await asyncio.to_thread(self._engine().start, sess)
+                    await self._broadcast({"busy": "Starting the exam (and the lab VMs, if they are off)…"})
+                    try:
+                        await asyncio.to_thread(self._engine().start, sess)
+                    finally:
+                        await self._broadcast({"busy": ""})
             elif do in ("shell", "console"):
                 if sess.state != S.IN_PROGRESS:
                     return {"error": "The exam is not running, so no new shell can be opened."}

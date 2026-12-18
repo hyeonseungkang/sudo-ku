@@ -375,7 +375,7 @@ def cmd_exam_start(args: argparse.Namespace) -> int:
 def cmd_exam_begin(_args: argparse.Namespace) -> int:
     eng = _engine()
     sess = _current()
-    eng.start(sess)
+    eng.start(sess, on_step=lambda s: print(f"==> {s}", flush=True))
     print(f"Exam started: {sess.duration_s // 60} minutes.")
     return 0
 
