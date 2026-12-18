@@ -129,13 +129,11 @@ src, work = sys.argv[1], sys.argv[2]
 index = json.load(open(os.path.join(src, "index.json")))
 for n, m in enumerate(index["manifests"]):
     d = os.path.join(work, f"img{n}")
-    os.makedirs(os.path.join(d, "blobs", "sha256"))
-    digest = m["digest"].split(":", 1)[1]
-    manifest = json.load(open(os.path.join(src, "blobs", "sha256", digest)))
-    blobs = [digest, manifest["config"]["digest"].split(":", 1)[1]]
-    blobs += [layer["digest"].split(":", 1)[1] for layer in manifest["layers"]]
-    for b in blobs:
-        os.symlink(os.path.join(src, "blobs", "sha256", b), os.path.join(d, "blobs", "sha256", b))
+    os.makedirs(d)
+    # Link the whole blobs directory, not each blob: flatpak >= 1.18 opens
+    # blobs with O_NOFOLLOW, so a symlinked blob fails with ELOOP ("Too many
+    # levels of symbolic links"). A symlinked parent directory is fine.
+    os.symlink(os.path.join(src, "blobs"), os.path.join(d, "blobs"))
     with open(os.path.join(d, "oci-layout"), "w") as fh:
         json.dump({"imageLayoutVersion": "1.0.0"}, fh)
     # flatpak only picks an image from a layout whose manifest carries a ref name
