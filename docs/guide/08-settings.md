@@ -6,6 +6,7 @@ Open **Settings** from the home screen (or press `s` there), or use `./autorelab
 
 | In the Settings screen | `config` key | Default | What it does |
 |---|---|---|---|
+| Hypervisor | `provider` | chosen at setup | What runs the lab VMs: `libvirt` or `virtualbox`. See [switching](#how-do-i-switch-between-libvirt-and-virtualbox) below. |
 | Root password for the lab nodes | `root_password` | empty | Your own root password for every node, so you never have to look it up. Each exam or practice sets it when it starts. Use 4 to 64 letters, digits or `. _ @ % + = ! # ^ * -`, and nothing you use outside the lab. Empty: a new random one each session, given in the instructions. In an RHCSA exam you still reset node2's, to the password its task gives. |
 | Scoring | `scoring` | `partial` | `partial`: each check earns its share of the task's points. `strict`: a task scores only if every check passes. See [Grading](05-grading-and-results.md#how-the-points-are-calculated). |
 | Show task difficulty during the exam | `show_difficulty_during_exam` | `false` | Shows easy, medium or hard next to each task during an exam. Practice always shows it. |
@@ -16,8 +17,7 @@ Open **Settings** from the home screen (or press `s` there), or use `./autorelab
 | RHEL 10 ISO | `iso_path` | chosen at setup | Your RHEL 10 DVD image. |
 | Networks (management) | `mgmt_subnet` | `192.168.250.0/24` | The management network autorelabel uses to prepare and grade the lab. |
 | Networks (lab) | `lab_subnet_libvirt` | `172.25.250.0/24` | The lab network, with libvirt. |
-| (command line only) | `lab_subnet_virtualbox` | `192.168.60.0/24` | The lab network, with VirtualBox. |
-| (command line only) | `provider` | chosen at setup | The hypervisor: `libvirt` or `virtualbox`. |
+| Networks (lab) | `lab_subnet_virtualbox` | `192.168.60.0/24` | The lab network, with VirtualBox. The Settings screen shows the chosen hypervisor's. |
 | (command line only) | `code_server` | `true` | Whether RHCE exams include VS Code in the browser. |
 
 ## When a change takes effect
@@ -38,7 +38,13 @@ Open **Settings** from the home screen (or press `s` there), or use `./autorelab
 > The doctor tells you when a lab network overlaps a network your computer already uses (a VPN, a home network, a container network). Pick a free private subnet, then destroy the lab from **Lab and box** on the home screen, so the next exam builds it with the new network.
 
 > **How do I switch between libvirt and VirtualBox?**
-> Change `provider` with `./autorelabel config provider=virtualbox` (or `libvirt`). Each hypervisor needs its own box: the next exam offers to build it, or run `./autorelabel box build`. Both hypervisors can be installed together, but never run VirtualBox VMs and KVM VMs at the same time. If you switch often, `AUTORELABEL_WORKSPACE` keeps two completely separate setups; see the [command reference](07-commands.md#environment-variables).
+> Choose it under **Hypervisor** in Settings and press **Save**. autorelabel first checks that the other hypervisor works on this computer, then tells you what the switch does before it does it:
+>
+> - A prepared exam is abandoned, since its lab is on the current hypervisor. An exam in progress or being graded stops the switch: finish it first.
+> - The current hypervisor's lab VMs are shut down, since VirtualBox VMs and KVM VMs must never run at the same time. Their disks stay.
+> - Each hypervisor needs its own box and lab. The next exam builds whichever is missing, starting with the box from your RHEL ISO; `./autorelabel box build` builds the box ahead of time.
+>
+> Results and history are kept. Switching back later rebuilds that hypervisor's lab from its box. `./autorelabel config provider=virtualbox` (or `libvirt`) changes the setting from the command line, without these steps. If you switch often, `AUTORELABEL_WORKSPACE` keeps two completely separate setups; see the [command reference](07-commands.md#environment-variables).
 
 ## Changing settings from the command line
 
