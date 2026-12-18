@@ -1,0 +1,69 @@
+title: Ask a question and act on the answer
+primary: rhcsa.scripts.conditionals
+objectives: [rhcsa.scripts.conditionals, rhcsa.scripts.inputs]
+facets:
+  - rhcsa.scripts.conditionals:case-branch
+  - rhcsa.scripts.conditionals:exit-status
+  - rhcsa.scripts.inputs:read-input
+difficulty: medium
+difficulty_reason: >
+  Read an answer from standard input, normalise its case, branch with several patterns per
+  branch and set the right exit status for each outcome.
+estimated_minutes: 7
+node: node1
+params:
+  name: {choice: [confirm-restart, ask-restart, restart-prompt]}
+  svc: {choice: [httpd, chronyd, crond]}
+
+prompt: |
+  On node1, create the executable script `/usr/local/bin/{{name}}`. It asks the question
+
+      Restart {{svc}}? [yes/no]
+
+  and reads one answer from standard input. Upper and lower case do not matter in the answer:
+
+  | answer             | prints             | exit status |
+  |--------------------|--------------------|-------------|
+  | `yes` or `y`       | `restarting {{svc}}` | 0         |
+  | `no` or `n`        | `cancelled`        | 1           |
+  | anything else      | `invalid answer`   | 2           |
+
+  (The script only prints the message; it does not restart anything.)
+
+requirements:
+  R1: "yes/y in any case: restarting {{svc}}, exit 0"
+  R2: "no/n in any case: cancelled, exit 1"
+  R3: "anything else: invalid answer, exit 2"
+
+checks:
+  - id: yes
+    covers: [R1]
+    desc: "yes, YES, Yes, y, Y"
+    run: |
+      test -x /usr/local/bin/{{name}}
+      for a in yes YES Yes y Y; do
+        rc=0; out="$(printf '%s\n' "$a" | /usr/local/bin/{{name}} 2>/dev/null)" || rc=$?
+        test "$rc" = 0
+        grep -q 'restarting {{svc}}$' <<<"$out"
+      done
+  - id: no
+    covers: [R2]
+    desc: "no, NO, n, N"
+    run: |
+      for a in no NO n N; do
+        rc=0; out="$(printf '%s\n' "$a" | /usr/local/bin/{{name}} 2>/dev/null)" || rc=$?
+        test "$rc" = 1
+        grep -q 'cancelled$' <<<"$out"
+      done
+  - id: invalid
+    covers: [R3]
+    desc: "maybe, yess, empty"
+    run: |
+      for a in maybe yess ""; do
+        rc=0; out="$(printf '%s\n' "$a" | /usr/local/bin/{{name}} 2>/dev/null)" || rc=$?
+        test "$rc" = 2
+        grep -q 'invalid answer$' <<<"$out"
+      done
+
+references:
+  - "man bash(1) (read -p, case, Parameter Expansion ${parameter,,}, exit)"
