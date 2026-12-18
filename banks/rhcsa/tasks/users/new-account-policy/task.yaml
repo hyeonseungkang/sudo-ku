@@ -1,0 +1,54 @@
+title: Password quality and defaults for new accounts
+primary: rhcsa.users.passwords
+objectives: [rhcsa.users.passwords, rhcsa.users.accounts]
+facets:
+  - rhcsa.users.passwords:pwquality
+  - rhcsa.users.accounts:skel
+difficulty: medium
+difficulty_reason: >
+  Two system-wide policies in two different places: pwquality for password rules (not
+  login.defs) and /etc/skel for the files every new account receives.
+estimated_minutes: 6
+node: node1
+exclusive: [pwquality-node1]
+params:
+  minlen: {choice: [12, 14, 15]}
+  word: {pool: words}
+
+prompt: |
+  On node1, set these policies for the future:
+
+  1. New passwords must be at least **{{minlen}} characters** long and contain at least **one
+     digit**.
+  2. Every user account created from now on must get, in its home directory, the file
+     `{{word}}-welcome.txt` with exactly this line:
+
+         Welcome to node1. Read /etc/motd before you start.
+
+requirements:
+  R1: "passwords shorter than {{minlen}} characters are rejected"
+  R2: "passwords without a digit are rejected"
+  R3: "new accounts get {{word}}-welcome.txt with the given line"
+
+checks:
+  - id: minlen
+    covers: [R1]
+    desc: "pwquality rejects {{minlen}}-1 characters and accepts {{minlen}}"
+    run: |
+      long='Rt7#kP2@xW9!mZ4$Lq8%Hb3^'
+      ! pwscore <<<"${long:0:$(({{minlen}} - 1))}" >/dev/null 2>&1 || exit 1
+      pwscore <<<"${long:0:{{minlen}}}" >/dev/null 2>&1
+  - id: digit
+    covers: [R2]
+    desc: pwquality rejects a long password without a digit
+    run: |
+      nodigit='Rt#kP@xW!mZ$Lq%Hb^Vn&Ty*Gc'
+      ! pwscore <<<"${nodigit:0:$(({{minlen}} + 2))}" >/dev/null 2>&1 || exit 1
+  - id: skel
+    covers: [R3]
+    desc: "/etc/skel/{{word}}-welcome.txt has the line"
+    run: test "$(cat /etc/skel/{{word}}-welcome.txt)" = "Welcome to node1. Read /etc/motd before you start."
+
+references:
+  - "RHEL 10: Security hardening > Configuring password quality (pam_pwquality)"
+  - "man pwquality.conf(5) (minlen, dcredit), man pwscore(1), man useradd(8) (-k, /etc/skel)"

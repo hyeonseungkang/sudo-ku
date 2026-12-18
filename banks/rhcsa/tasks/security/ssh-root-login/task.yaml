@@ -1,0 +1,40 @@
+title: Allow root to log in over SSH with a password
+primary: rhcsa.security.ssh-keys
+objectives: [rhcsa.security.ssh-keys, rhcsa.tools.ssh]
+facets:
+  - rhcsa.security.ssh-keys:sshd-root-login
+  - rhcsa.tools.ssh:ssh-login
+difficulty: medium
+difficulty_reason: >
+  Find which sshd configuration file wins (drop-in files are read first and the first value counts)
+  and restart sshd; appending to the main file has no effect.
+estimated_minutes: 6
+node: node1
+exclusive: [sshd-config-node1]
+
+prompt: |
+  On node1, `root` can no longer log in over SSH with its password (logins with an SSH key still
+  work). Configure sshd so that root can log in over SSH **with its password** again, now and
+  after reboots. Do not change the SSH settings of other users.
+
+requirements:
+  R1: "sshd allows root to log in with a password"
+  R2: "sshd is running"
+
+checks:
+  - id: root-password
+    covers: [R1]
+    desc: "sshd -T for root from node2: permitrootlogin yes, passwordauthentication yes"
+    run: |
+      cfg="$(sshd -T -C user=root,host={{lab.node2.fqdn}},addr={{lab.node2.ip}})"
+      grep -qx 'permitrootlogin yes' <<<"$cfg"
+      grep -qx 'passwordauthentication yes' <<<"$cfg"
+  - id: running
+    guard: true
+    covers: [R2]
+    desc: sshd is active
+    run: systemctl is-active -q sshd
+
+references:
+  - "RHEL 10: Securing networks > Using secure communications between two systems with OpenSSH"
+  - "man sshd_config(5) (PermitRootLogin, Include), man sshd(8) (-T)"
