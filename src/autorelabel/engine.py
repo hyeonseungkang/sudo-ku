@@ -130,6 +130,48 @@ class Engine:
         """True while the current session needs its VMs running (see LAB_BUSY_STATES)."""
         return sess is not None and sess.state in cls.LAB_BUSY_STATES
 
+    # --- changing the hypervisor ----------------------------------------------------------------
+    SWITCH_BLOCKED = frozenset({S.PROVISIONING, S.IN_PROGRESS, S.INTERRUPTED, S.LOCKED, S.GRADING,
+                                S.GRADING_INTERRUPTED})
+
+    def provider_switch_problem(self, target: str) -> str:
+        """Why the hypervisor can't be changed to `target` now, or "" if it can. A prepared exam
+        doesn't stop it (it is abandoned: its lab is the other hypervisor's)."""
+        from . import doctor
+
+        if target not in config.PROVIDERS:
+            return f"unknown hypervisor {target!r}"
+        if target == self.settings.provider:
+            return ""
+        sess = S.current()
+        if sess and sess.state in self.SWITCH_BLOCKED:
+            what = {S.PROVISIONING: "is being prepared", S.LOCKED: "is being graded", S.GRADING: "is being graded",
+                    S.GRADING_INTERRUPTED: "still has to be graded"}.get(sess.state, "is in progress")
+            return f"Your {sess.exam.upper()} {sess.mode} {what}. Finish it first: its lab runs on {sess.provider}."
+        return doctor.provider_problem(target)
+
+    def switch_provider(self, target: str, on_step: StepFn | None = None) -> list[str]:
+        """Change the hypervisor: a prepared exam is abandoned, the current hypervisor's lab VMs are
+        shut down (never both hypervisors' VMs at once; their disks stay), then the setting is saved.
+        The next exam builds the new hypervisor's box if needed, then its lab. Returns what was done."""
+        why = self.provider_switch_problem(target)
+        if why:
+            raise EngineError(why, user_fixable=True)
+        done = []
+        sess = S.current()
+        if sess and sess.state not in (S.GRADED, S.ABANDONED):
+            self.abandon(sess)
+            done.append(f"abandoned the prepared {sess.exam.upper()} {sess.mode}")
+        if self.running_labs():
+            forced = self.shutdown_labs(on_step)
+            done.append("shut down the lab VMs" + (f" (powered off: {', '.join(forced)})" if forced else ""))
+        st = config.load()
+        st.provider = target
+        config.save(st)
+        self.settings = st
+        _log.info("hypervisor changed to %s", target)
+        return done
+
     def shutdown_labs(self, on_step: StepFn | None = None) -> list[str]:
         """Shut down the VMs of every lab (disks, snapshots and results stay). Only when no
         session needs them: see lab_in_use. Returns the VMs that had to be powered off."""
@@ -231,6 +273,7 @@ class Engine:
             self.destroy_lab(other)
         fresh = (not lab.exists() or st.get("phase") not in ("baseline", "ready")
                  or st.get("profile") != self.settings.profile
+                 or st.get("provider", lab.provider) != lab.provider     # lab.json describes the other hypervisor's lab
                  or not all(BASELINE in lab.hv.snapshots(v.domain) for v in lab.vms))
         if fresh:
             if lab.exists():
@@ -273,7 +316,6 @@ class Engine:
                 script += f"cat > {SETUP_REPO} <<'EOF'\n{repo}EOF\n"
             res = remote.run_script(lab.target(n), script, timeout=60)
             if not res.ok:
-                 or st.get("provider", lab.provider) != lab.provider     # lab.json describes the other hypervisor's lab
                 raise EngineError(f"could not prepare {n}: {res.tail(3)}")
         # Task setups: regular tasks first, anchors last (the network anchor removes connectivity).
         entries = sorted(sess.tasks, key=lambda e: (bool(bank.tasks[e["task"]].anchor), e["number"]))

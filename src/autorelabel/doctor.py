@@ -370,6 +370,17 @@ def remember_user_actions(checks: list[Check], storage_dir: str = "") -> None:
         atomic_write_json(pending_file, pending)
 
 
+def provider_problem(provider: str) -> str:
+    """Why `provider` can't run labs on this host, or "" if it can: its own checks only (quick)."""
+    jobs: list[Callable[[], Check]] = ([check_kvm, check_libvirt, check_libvirt_group] if provider == "libvirt"
+                                       else [check_virtualbox])
+    checks = [f() for f in jobs]
+    if provider in usable_providers(checks):
+        return ""
+    bad = [c for c in checks if c.status is Status.FAIL or (c.status is Status.WARN and c.fix)]
+    return "; ".join(f"{c.title}: {c.detail}" for c in bad) or "not usable on this host"
+
+
 def usable_providers(checks: list[Check]) -> list[str]:
     def ok(ids: tuple[str, ...]) -> bool:
         present = [c for c in checks if c.id in ids]
