@@ -129,17 +129,16 @@ def page(title: str, path: str, exam: str, exams_only: bool, body: str, unreadab
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{e(title)} · autorelabel results</title>
-<link rel="preload" href="/fonts/fraunces-650.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/redhat-text-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="heat"></div>
-<div class="wrap">
 <header class="top">
 <div class="brand">autorelabel <span>results</span></div>
-<nav class="pages" aria-label="Pages">{tabs}</nav>
 <div class="readonly">Read only. Served from this computer.</div>
 </header>
+<nav class="pages" aria-label="Pages"><div class="pages-in">{tabs}</div></nav>
+<div class="wrap">
 {note}
 {intro}
 <main>
