@@ -66,11 +66,12 @@ ROUTES: dict[str, tuple[Path, str]] = {
     "/vendor/xterm.js": (STATIC / "vendor" / "xterm.js", "text/javascript; charset=utf-8"),
     "/vendor/xterm.css": (STATIC / "vendor" / "xterm.css", "text/css; charset=utf-8"),
     "/vendor/addon-fit.js": (STATIC / "vendor" / "addon-fit.js", "text/javascript; charset=utf-8"),
-    "/fonts/jetbrains-400.woff2": (FONTS / "jetbrains-mono-latin-400-normal.woff2", "font/woff2"),
-    "/fonts/jetbrains-700.woff2": (FONTS / "jetbrains-mono-latin-700-normal.woff2", "font/woff2"),
-    "/fonts/atkinson-400.woff2": (FONTS / "atkinson-hyperlegible-next-latin-400-normal.woff2", "font/woff2"),
-    "/fonts/atkinson-700.woff2": (FONTS / "atkinson-hyperlegible-next-latin-700-normal.woff2", "font/woff2"),
-    "/fonts/fraunces-650.woff2": (FONTS / "fraunces-650-latin-normal.woff2", "font/woff2"),
+    "/fonts/redhat-text-400.woff2": (FONTS / "redhat-text-400.woff2", "font/woff2"),
+    "/fonts/redhat-text-500.woff2": (FONTS / "redhat-text-500.woff2", "font/woff2"),
+    "/fonts/redhat-text-700.woff2": (FONTS / "redhat-text-700.woff2", "font/woff2"),
+    "/fonts/redhat-display-500.woff2": (FONTS / "redhat-display-500.woff2", "font/woff2"),
+    "/fonts/redhat-mono-400.woff2": (FONTS / "redhat-mono-400.woff2", "font/woff2"),
+    "/fonts/redhat-mono-700.woff2": (FONTS / "redhat-mono-700.woff2", "font/woff2"),
 }
 BASE_HEADERS = {
     "X-Content-Type-Options": "nosniff",

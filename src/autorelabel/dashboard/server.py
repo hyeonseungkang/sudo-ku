@@ -50,11 +50,12 @@ HEADERS = {
 FONT_DIR = Path(__file__).with_name("fonts")
 # the fixed table of font files: published name -> file in FONT_DIR (licences beside them)
 FONTS = {
-    "/fonts/fraunces-650.woff2": "fraunces-650-latin-normal.woff2",
-    "/fonts/atkinson-400.woff2": "atkinson-hyperlegible-next-latin-400-normal.woff2",
-    "/fonts/atkinson-700.woff2": "atkinson-hyperlegible-next-latin-700-normal.woff2",
-    "/fonts/jetbrains-400.woff2": "jetbrains-mono-latin-400-normal.woff2",
-    "/fonts/jetbrains-700.woff2": "jetbrains-mono-latin-700-normal.woff2",
+    "/fonts/redhat-text-400.woff2": "redhat-text-400.woff2",
+    "/fonts/redhat-text-500.woff2": "redhat-text-500.woff2",
+    "/fonts/redhat-text-700.woff2": "redhat-text-700.woff2",
+    "/fonts/redhat-display-500.woff2": "redhat-display-500.woff2",
+    "/fonts/redhat-mono-400.woff2": "redhat-mono-400.woff2",
+    "/fonts/redhat-mono-700.woff2": "redhat-mono-700.woff2",
 }
 
 
