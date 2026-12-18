@@ -30,8 +30,9 @@ from .. import report
 from .. import session as S
 from ..engine import Engine
 from ..fsutil import read_json
+from ..grader import all_gradings
 from ..termtype import ssh_env
-from .common import Confirm, Message
+from .common import Choice, Confirm, Message
 
 BADGE = {"easy": ("easy", "green"), "medium": ("medium", "yellow"), "hard": ("hard", "red")}
 TASK_LIST_CELLS = 45        # #task-list in theme.tcss: 46 cells, less its border
@@ -608,14 +609,24 @@ class GradingScreen(Screen[None]):
 
 # --------------------------------------------------------------------------- Results
 class ResultsScreen(Screen[None]):
-    BINDINGS = [("escape", "home", "Home"), ("t", "retake", "Retake same exam"), ("v", "solution", "Solution")]
+    """The score of a graded exam, with the two ways on: retake the same exam from its start, or
+    continue it from where it was submitted. Every grading of the session stays readable (g)."""
 
-    def __init__(self, sess: S.Session):
+    BINDINGS = [("escape", "home", "Home"), ("t", "retake", "Retake same exam"),
+                ("c", "continue_exam", "Continue from submission"), ("g", "gradings", "Grading history"),
+                ("v", "solution", "Solution")]
+
+    def __init__(self, sess: S.Session, grading: int | None = None):
         super().__init__()
         self.sess = sess
         self.engine = Engine()
-        self.results = read_json(sess.results_file, default={}) or {}
+        self.history = all_gradings(sess)
+        chosen = next((g for g in self.history if g["number"] == grading), None) if grading else None
+        chosen = chosen or (self.history[-1] if self.history else {"number": 1, "results": {}, "current": True})
+        self.grading = chosen
+        self.results = chosen["results"]
         self.solutions = self.engine.solutions(sess)
+        self.continue_why = "Checking whether the lab still holds your submission…"
 
     def compose(self) -> ComposeResult:
         r = self.results
@@ -623,6 +634,12 @@ class ResultsScreen(Screen[None]):
         yield Static(f"{r.get('scaled_score', 0):.0f} / {r.get('total_points', 300)}   "
                      f"{'PASS' if passed else 'FAIL'}  (pass mark {r.get('pass_mark', 210)})",
                      id="score", classes="pass" if passed else "fail")
+        yield Static(self._history_line(), id="gradings-line")
+        with Horizontal(id="results-actions"):
+            yield Button("Retake same exam (t)", id="retake", variant="primary")
+            yield Button("Continue from submission (c)", id="continue", disabled=True)
+            yield Button("Grading history (g)", id="gradings", disabled=len(self.history) < 2)
+        yield Static(self.continue_why, id="continue-why", classes="muted")
         yield Static(id="breakdown", classes="panel")
         with Horizontal(id="results-body"):
             yield ListView(id="results-tasks")
@@ -630,7 +647,28 @@ class ResultsScreen(Screen[None]):
                 yield Markdown(id="results-md")
         yield Footer()
 
+    def _history_line(self) -> Text:
+        t = Text()
+        n, total = self.grading["number"], len(self.history)
+        if total < 2:
+            t.append("Grading 1 of 1", style="bold")
+            t.append("  ·  graded once. Continue and submit again to grade it again; every grading is kept.",
+                     style="dim")
+            return t
+        t.append(f"Grading {n} of {total}", style="bold")
+        t.append("" if self.grading.get("current") else "  (an earlier grading)", style="yellow")
+        t.append("   ")
+        for g in self.history:
+            res = g["results"]
+            mark = "✔" if res.get("passed") else "✘"
+            when = time.strftime("%d %b %H:%M", time.localtime(res.get("graded_at", 0)))
+            style = "bold reverse" if g["number"] == n else ("green" if res.get("passed") else "red")
+            t.append(f" #{g['number']} {res.get('scaled_score', 0):.0f} {mark} {when} ", style=style)
+            t.append(" ")
+        return t
+
     def on_mount(self) -> None:
+        self.check_continue()
         r = self.results
         b = Text()
         b.append("By difficulty: ", style="bold")
@@ -687,11 +725,73 @@ class ResultsScreen(Screen[None]):
         t = self.results["tasks"][lst.index]
         self.app.push_screen(SolutionScreen(t["title"], self.solutions.get(t["number"], "")))
 
+    @work(thread=True, exclusive=True, group="continue-check")
+    def check_continue(self) -> None:
+        try:
+            why = self.engine.can_continue(S.load(self.sess.id))
+        except Exception as exc:          # the hypervisor could not be asked: say so, don't crash
+            why = f"Could not check the lab: {exc}"
+        self.app.call_from_thread(self._show_continue, why)
+
+    def _show_continue(self, why: str) -> None:
+        self.continue_why = why
+        left = S.load(self.sess.id).remaining()
+        self.query_one("#continue", Button).disabled = bool(why)
+        self.query_one("#continue-why", Static).update(
+            why or (f"Continue: the lab goes back to exactly how you submitted it, with {_hms(left)} left "
+                    "on the clock. Retake: the same tasks from the exam's starting point."
+                    if self.sess.duration_s else
+                    "Continue: the lab goes back to exactly how you submitted it. Retake: the same tasks "
+                    "from the starting point."))
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        {"retake": self.action_retake, "continue": self.action_continue_exam,
+         "gradings": self.action_gradings}[event.button.id or ""]()
+
     def action_retake(self) -> None:
-        self.app.retake(self.sess)
+        self.app.push_screen(Confirm(
+            "Retake the same exam?",
+            "The same tasks, from the exam's starting point, with the full time. Your work on the lab "
+            "is gone, and so is the chance to continue this exam from where you submitted it. "
+            "Its gradings stay in your history.", yes="Retake"),
+            lambda yes: yes and self.app.retake(self.sess))
+
+    def action_continue_exam(self) -> None:
+        if self.continue_why:
+            self.notify(self.continue_why, severity="warning")
+            return
+        sess = S.load(self.sess.id)
+        clock = f" with {_hms(sess.remaining())} left" if sess.duration_s else ""
+        self.app.push_screen(Confirm(
+            "Continue the exam?",
+            "Every node goes back to exactly how it was when you submitted: files, services and running "
+            f"programs. The clock runs again{clock}. This grading is kept in the grading history, and "
+            "submitting again grades your work again.", yes="Continue"),
+            lambda yes: yes and self.app.continue_exam(sess))
+
+    def action_gradings(self) -> None:
+        if len(self.history) < 2:
+            self.notify("This exam has been graded once.")
+            return
+        choices = [(f"g{g['number']}", f"#{g['number']}  {g['results'].get('scaled_score', 0):.0f}"
+                    f"{' (latest)' if g.get('current') else ''}",
+                    "primary" if g["number"] == self.grading["number"] else "default") for g in self.history]
+
+        def show(choice: str | None) -> None:
+            if choice:
+                self.app.switch_screen(ResultsScreen(self.sess, int(choice[1:])))
+
+        self.app.push_screen(Choice("Grading history", "Each grading of this exam: the first when you "
+                                    "submitted, another each time you continued and submitted again. "
+                                    "Pick one to see its checks.", choices), show)
 
     def action_home(self) -> None:
         self.app.pop_to_home()
+
+
+def _hms(seconds: float) -> str:
+    s = max(0, int(seconds))
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
 # --------------------------------------------------------------------------- Practice

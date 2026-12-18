@@ -102,6 +102,10 @@ Screen {
 }
 #score.pass { color: $success; }
 #score.fail { color: $error; }
+#gradings-line { height: auto; padding: 0 2; }
+#results-actions { height: auto; padding: 1 2 0 2; }
+#results-actions Button { margin-right: 2; }
+#continue-why { height: auto; padding: 0 2 1 2; }
 #results-body { height: 1fr; }
 #results-tasks { width: 52; }
 #results-detail { width: 1fr; padding: 0 2; }
