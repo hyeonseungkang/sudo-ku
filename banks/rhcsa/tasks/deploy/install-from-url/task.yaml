@@ -1,0 +1,32 @@
+title: Install a package directly from a URL
+primary: rhcsa.deploy.packages-sources
+objectives: [rhcsa.deploy.packages-sources, rhcsa.software.rpm-packages]
+facets:
+  - rhcsa.deploy.packages-sources:pkg-url
+  - rhcsa.software.rpm-packages:rpm-install
+difficulty: easy
+difficulty_reason: One dnf command with a URL instead of a package name.
+estimated_minutes: 3
+node: node2
+params:
+  pkg: {choice: [tcsh, ksh, lftp]}
+
+prompt: |
+  The package file `http://{{lab.utility_fqdn}}/rpms/{{pkg}}.rpm` must be installed on node2.
+  Install it **from that URL** (do not configure a repository for it).
+
+requirements:
+  R1: "{{pkg}} is installed from the package file, not from a repository"
+
+checks:
+  - id: installed
+    covers: [R1]
+    desc: "{{pkg}} installed, not from a repository"
+    run: |
+      rpm -q {{pkg}} >/dev/null
+      from="$(dnf -q repoquery --installed --qf '%{from_repo}' {{pkg}} 2>/dev/null | tail -1)"
+      case "$from" in @commandline|commandline|@System|System|"") ;; *) exit 1 ;; esac
+
+references:
+  - "RHEL 10: Managing software with the DNF tool > Installing packages"
+  - "man dnf(8) (install accepts a local path or a URL)"

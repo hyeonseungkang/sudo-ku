@@ -23,6 +23,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.deploy.cron-access": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "fc96330950ba",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.deploy.cron-system": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -44,6 +56,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.deploy.default-kernel": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8cbf85ceaadf",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -80,6 +104,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.deploy.install-from-url": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "f3bf62de9ef3",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -131,6 +167,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.deploy.timer-interval": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8fcf51560c90",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.deploy.timezone-and-ntp": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -164,6 +212,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.filesystems.acl-revoke": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "5f2e73d6d5c3",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -371,6 +431,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.networking.secondary-addresses": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "a0fbc808d8ea",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.operate.boot-emergency-fstab": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -416,6 +488,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.operate.ftp-server": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "6c35f5faf090",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -527,6 +611,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.operate.rsyslog-rule": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "89283998f48a",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.operate.secure-copy": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -536,6 +632,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.operate.sysctl-forwarding": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "0645be8dcf06",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -572,6 +680,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.scripts.arg-transform": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "4c229fa05716",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -620,6 +740,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.scripts.yes-no-prompt": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "82f607556746",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -719,6 +851,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.security.selinux-home-root": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "1b3b80a648f7",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.security.selinux-permissive": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -728,6 +872,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.security.selinux-permissive-domain": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "e116ed967ec8",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -779,6 +935,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.security.ssh-root-login": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "97f7e84181d8",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.security.umask-system": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -812,6 +980,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.software.disable-repo": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "3ba000471841",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -860,6 +1040,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.software.iso-local-repo": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "40b54df1ecfb",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -959,6 +1151,30 @@
     },
     "status": "pass"
   },
+  "rhcsa.storage.thin-provision": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "2aa2d22051cb",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
+  "rhcsa.storage.vdo-volume": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "990fb03a0d73",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.storage.vg-extend": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -995,6 +1211,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.tools.archive-xz-exclude": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "079fb164b93a",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.tools.compress-files": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1007,6 +1235,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.tools.copy-no-clobber": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "3a70d517632f",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.tools.edit-as-user": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1016,6 +1256,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.find-attributes": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "62e6503887af",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -1040,6 +1292,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.grep-recursive": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "ea7b69479cf4",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -1127,6 +1391,30 @@
     },
     "status": "pass"
   },
+  "rhcsa.tools.sed-replace": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8428b2cdc3ff",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.shell-environment": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "1db0ce6a79b8",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.tools.ssh-remote-command": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1196,6 +1484,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.users.new-account-policy": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "9c3aac4f8c4a",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },

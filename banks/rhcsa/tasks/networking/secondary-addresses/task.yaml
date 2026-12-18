@@ -1,0 +1,63 @@
+title: Secondary IPv4 address, IPv6 gateway and DNS
+primary: rhcsa.networking.addresses
+objectives: [rhcsa.networking.addresses, rhcsa.networking.name-resolution]
+facets:
+  - rhcsa.networking.addresses:ipv4-secondary
+  - rhcsa.networking.addresses:ipv6-gateway-dns
+  - rhcsa.networking.name-resolution:dns-client
+difficulty: medium
+difficulty_reason: >
+  Three additions to an existing connection profile; every one of them must add to the current
+  settings instead of replacing them, and the profile must be reactivated.
+estimated_minutes: 7
+node: node2
+exclusive: [node2-lab-connection]
+params:
+  sec: {choice: ["10.20.30.12/24", "10.99.1.12/24", "10.123.45.12/24"]}
+
+prompt: |
+  On node2, extend the configuration of the lab interface `{{lab.node2.nic}}`. Keep all of its
+  current addresses, gateway and DNS settings, and add:
+
+  - the additional IPv4 address `{{sec}}`
+  - the IPv6 default gateway `{{lab.ipv6_prefix}}1`
+  - the IPv6 DNS server `{{lab.utility.ipv6}}` (in addition to the current DNS server)
+
+  Everything must be configured at boot.
+
+requirements:
+  R1: "{{sec}} is configured on {{lab.node2.nic}}"
+  R2: "the IPv6 default route goes through {{lab.ipv6_prefix}}1"
+  R3: "{{lab.utility.ipv6}} is a DNS server of node2"
+  R4: "the original addresses and DNS server remain"
+
+checks:
+  - id: secondary
+    covers: [R1]
+    desc: "{{sec}} present on the lab interface"
+    run: |
+      nic="$(sed -n 's/^lab_nic=//p' /etc/autorelabel/facts)"
+      ip -4 -o addr show dev "$nic" | grep -qw '{{sec}}'
+  - id: gateway6
+    covers: [R2]
+    desc: "IPv6 default route via {{lab.ipv6_prefix}}1"
+    run: |
+      nic="$(sed -n 's/^lab_nic=//p' /etc/autorelabel/facts)"
+      ip -6 route show default dev "$nic" | grep -qw 'via {{lab.ipv6_prefix}}1'
+  - id: dns6
+    covers: [R3]
+    desc: "{{lab.utility.ipv6}} is a name server"
+    run: grep -Eq '^nameserver[[:space:]]+{{lab.utility.ipv6}}[[:space:]]*$' /etc/resolv.conf
+  - id: kept
+    guard: true
+    covers: [R4]
+    desc: original addresses and DNS server kept
+    run: |
+      nic="$(sed -n 's/^lab_nic=//p' /etc/autorelabel/facts)"
+      ip -4 -o addr show dev "$nic" | grep -qw '{{lab.node2.ip}}/{{lab.prefix}}'
+      ip -6 -o addr show dev "$nic" | grep -qw '{{lab.node2.ipv6}}/64'
+      grep -Eq '^nameserver[[:space:]]+{{lab.dns}}[[:space:]]*$' /etc/resolv.conf
+
+references:
+  - "RHEL 10: Configuring and managing networking > Configuring an Ethernet connection by using nmcli"
+  - "man nmcli(1) (+ipv4.addresses, ipv6.gateway, +ipv6.dns), man nm-settings-nmcli(5)"

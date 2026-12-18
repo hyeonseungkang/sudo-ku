@@ -1,0 +1,43 @@
+title: Copy files without overwriting existing ones
+primary: rhcsa.tools.file-management
+objectives: [rhcsa.tools.file-management]
+facets: [rhcsa.tools.file-management:copy-no-clobber]
+difficulty: easy
+difficulty_reason: One cp with a glob and the option that keeps existing files.
+estimated_minutes: 3
+node: node2
+params:
+  word: {pool: words}
+
+prompt: |
+  On node2, copy every `*.conf` file from `/srv/{{word}}-new/` into `/srv/{{word}}-live/`.
+  Files that already exist in `/srv/{{word}}-live/` contain local changes and must **not** be
+  overwritten. Do not copy any other files.
+
+requirements:
+  R1: "the .conf files missing in -live are copied from -new"
+  R2: "no other files are copied"
+  R3: "the existing files in -live are unchanged"
+
+checks:
+  - id: copied
+    covers: [R1]
+    desc: app.conf and web.conf copied
+    run: |
+      cmp -s /srv/{{word}}-new/app.conf /srv/{{word}}-live/app.conf
+      cmp -s /srv/{{word}}-new/web.conf /srv/{{word}}-live/web.conf
+  - id: only-conf
+    covers: [R2]
+    desc: no other files copied
+    run: |
+      cmp -s /srv/{{word}}-new/app.conf /srv/{{word}}-live/app.conf
+      test ! -e /srv/{{word}}-live/notes.txt
+      test ! -e /srv/{{word}}-live/README.md
+  - id: kept
+    guard: true
+    covers: [R3]
+    desc: db.conf and site.conf in -live unchanged
+    run: cd /srv/{{word}}-live && sha256sum -c --quiet /etc/autorelabel/{{word}}-live.sha256
+
+references:
+  - "man cp(1) (-n / --no-clobber, --update=none)"

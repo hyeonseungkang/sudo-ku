@@ -1,0 +1,49 @@
+title: Choose the default boot kernel
+primary: rhcsa.deploy.bootloader
+objectives: [rhcsa.deploy.bootloader]
+facets: [rhcsa.deploy.bootloader:default-kernel]
+difficulty: medium
+difficulty_reason: >
+  List the boot entries, tell the standard kernel from the debug one and make it the saved
+  default; a one-time boot choice or removing the debug kernel are the traps.
+estimated_minutes: 6
+node: node2
+exclusive: [node2-default-kernel]
+
+prompt: |
+  node2 has two kernels installed: the standard kernel and the **debug** kernel of the same
+  version. Its boot loader currently starts the debug kernel by default, which makes the system
+  slow.
+
+  Configure node2 so that it boots the **standard** kernel by default, at every boot. The debug
+  kernel must stay installed and available in the boot menu.
+
+requirements:
+  R1: "the default boot entry is the standard kernel"
+  R2: "node2 runs the standard kernel after a reboot"
+  R3: "the debug kernel is still installed"
+
+checks:
+  - id: default
+    covers: [R1]
+    desc: grubby --default-kernel is not the debug kernel
+    run: |
+      k="$(grubby --default-kernel)"
+      test -e "$k"
+      case "$k" in *+debug*|*rescue*) exit 1 ;; esac
+  - id: running
+    covers: [R2]
+    desc: the running kernel is not the debug kernel
+    run: |
+      case "$(uname -r)" in *+debug) exit 1 ;; esac
+  - id: debug-kept
+    guard: true
+    covers: [R3]
+    desc: the debug kernel is still installed
+    run: |
+      rpm -q kernel-debug-core >/dev/null
+      ls /boot/vmlinuz-*+debug >/dev/null
+
+references:
+  - "RHEL 10: Managing, monitoring, and updating the kernel > Changing the default boot entry with grubby"
+  - "man grubby(8)"

@@ -1,0 +1,40 @@
+title: Control who may use cron
+primary: rhcsa.deploy.scheduling
+objectives: [rhcsa.deploy.scheduling]
+facets: [rhcsa.deploy.scheduling:cron-access]
+difficulty: easy
+difficulty_reason: One file; the trap is cron.allow, which locks out everybody who is not listed.
+estimated_minutes: 4
+node: node2
+exclusive: [cron-access-node2]
+params:
+  denied: {pool: usernames}
+  other: {pool: usernames}
+
+prompt: |
+  On node2, the user `{{denied}}` must **not** be allowed to use cron (`crontab`). Every other user,
+  for example `{{other}}`, must keep the right to use it.
+
+requirements:
+  R1: "{{denied}} may not use crontab"
+  R2: "other users may still use crontab"
+
+checks:
+  - id: denied
+    covers: [R1]
+    desc: "crontab refuses {{denied}}"
+    run: |
+      out="$(runuser -u {{denied}} -- crontab -l 2>&1)" || true
+      grep -qi 'not allowed' <<<"$out"
+  - id: others
+    guard: true
+    covers: [R2]
+    desc: "crontab accepts {{other}}"
+    run: |
+      out="$(runuser -u {{other}} -- crontab -l 2>&1)" || true
+      ! grep -qi 'not allowed' <<<"$out" || exit 1
+      id {{other}} >/dev/null
+
+references:
+  - "RHEL 10: Configuring basic system settings > Scheduling recurring jobs with cron (controlling access)"
+  - "man crontab(1) (/etc/cron.allow, /etc/cron.deny)"

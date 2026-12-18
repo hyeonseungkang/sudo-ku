@@ -18,6 +18,7 @@ domains:
         implicit: true
         facets:
           - {id: command-syntax, desc: "compose commands with options/arguments to produce a required result"}
+          - {id: shell-environment, desc: "set aliases, shell variables and exported environment variables in startup files"}
       - id: rhcsa.tools.redirection
         text: Use input-output redirection (>, >>, |, 2>, etc.)
         facets:
@@ -32,6 +33,8 @@ domains:
           - {id: grep-basic, desc: "select lines matching a fixed pattern"}
           - {id: grep-regex, desc: "use anchors, character classes or extended regex"}
           - {id: grep-save, desc: "save matching lines to a file in original order"}
+          - {id: grep-ignore-case, desc: "match regardless of case (-i)"}
+          - {id: grep-recursive, desc: "search every file under a directory (-r)"}
       - id: rhcsa.tools.ssh
         text: Access remote systems using SSH
         facets:
@@ -51,11 +54,13 @@ domains:
           - {id: tar-extract, desc: "extract an archive to a given directory"}
           - {id: gzip-file, desc: "compress or uncompress a single file with gzip/gunzip"}
           - {id: bzip2-file, desc: "compress or uncompress a single file with bzip2/bunzip2"}
+          - {id: tar-xz-exclude, desc: "create an xz-compressed archive and exclude files by pattern"}
       - id: rhcsa.tools.edit-files
         text: Create and edit text files
         implicit: true
         facets:
           - {id: edit-file, desc: "create or modify a text file with exact content"}
+          - {id: sed-substitute, desc: "change text non-interactively with sed"}
       - id: rhcsa.tools.file-management
         text: Create, delete, copy, and move files and directories
         facets:
@@ -64,6 +69,8 @@ domains:
           - {id: move-files, desc: "move or rename files"}
           - {id: delete-files, desc: "delete files and directories selectively"}
           - {id: find-files, desc: "locate files by owner, size or name and act on them"}
+          - {id: find-attributes, desc: "find files by size, modification time or permission bits"}
+          - {id: copy-no-clobber, desc: "copy without overwriting existing files"}
       - id: rhcsa.tools.links
         text: Create hard and soft links
         facets:
@@ -90,6 +97,8 @@ domains:
         facets:
           - {id: repo-baseos-appstream, desc: "configure BaseOS and AppStream repositories from a URL"}
           - {id: repo-gpg, desc: "configure GPG checking/keys for a repository"}
+          - {id: repo-local-media, desc: "configure a repository from local installation media (ISO image)"}
+          - {id: repo-disable, desc: "disable a configured repository persistently"}
       - id: rhcsa.software.rpm-packages
         text: Install and remove RPM software packages
         facets:
@@ -117,6 +126,7 @@ domains:
         facets:
           - {id: if-test, desc: "branch on a test/[ ] condition"}
           - {id: exit-status, desc: "branch on a command's exit status and set exit codes"}
+          - {id: case-branch, desc: "branch on several patterns with case"}
       - id: rhcsa.scripts.loops
         text: Use Looping constructs (for, etc.) to process file, command line input
         facets:
@@ -127,6 +137,8 @@ domains:
         facets:
           - {id: positional-args, desc: "use positional parameters"}
           - {id: arg-count, desc: "validate the number of arguments ($#)"}
+          - {id: transform-args, desc: "reorder or transform positional parameters"}
+          - {id: read-input, desc: "read input from the user (read)"}
       - id: rhcsa.scripts.command-output
         text: Processing output of shell commands within a script
         facets:
@@ -163,11 +175,13 @@ domains:
         facets:
           - {id: tuned-profile, desc: "select a specific tuned profile"}
           - {id: tuned-recommended, desc: "apply the recommended tuned profile"}
+          - {id: sysctl-persistent, desc: "set kernel tunables persistently (sysctl.d)"}
       - id: rhcsa.operate.logs
         text: Locate and interpret system log files and journals
         facets:
           - {id: journal-query, desc: "filter the journal by unit, priority or time"}
           - {id: log-files, desc: "find information in /var/log files"}
+          - {id: rsyslog-rule, desc: "send messages to a file with an rsyslog rule"}
       - id: rhcsa.operate.persistent-journal
         text: Preserve system journals
         facets:
@@ -176,6 +190,7 @@ domains:
         text: Start, stop, and check the status of network services
         facets:
           - {id: service-start-stop, desc: "start, stop and check network services"}
+          - {id: install-network-service, desc: "install, configure and open a network service"}
       - id: rhcsa.operate.file-transfer
         text: Securely transfer files between systems
         facets:
@@ -206,6 +221,9 @@ domains:
           - {id: lv-create-size, desc: "create a logical volume by size"}
           - {id: lv-create-extents, desc: "create a logical volume by number of extents"}
           - {id: lv-delete, desc: "delete a logical volume"}
+          - {id: lv-vdo, desc: "create a VDO logical volume"}
+          - {id: lv-thin, desc: "create a thin pool and thin volumes"}
+          - {id: lv-rename, desc: "rename a logical volume"}
       - id: rhcsa.storage.mount-uuid-label
         text: Configure systems to mount file systems at boot by universally unique ID (UUID) or label
         facets:
@@ -250,6 +268,7 @@ domains:
           - {id: sticky-bit, desc: "restrict deletion with the sticky bit"}
           - {id: acl, desc: "grant access with POSIX ACLs"}
           - {id: fix-ownership, desc: "diagnose and fix wrong ownership/permissions"}
+          - {id: acl-revoke-mask, desc: "remove or deny ACL entries and limit them with the mask"}
 
   - id: deploy
     title: Deploy, configure, and maintain systems
@@ -261,6 +280,8 @@ domains:
           - {id: cron-user, desc: "schedule a recurring job in a user crontab"}
           - {id: cron-system, desc: "schedule a system cron job"}
           - {id: systemd-timer, desc: "schedule with a systemd timer unit"}
+          - {id: timer-interval, desc: "schedule with a monotonic (interval) systemd timer"}
+          - {id: cron-access, desc: "control which users may use cron"}
       - id: rhcsa.deploy.services
         text: Start and stop services and configure services to start automatically at boot
         facets:
@@ -280,11 +301,13 @@ domains:
           - {id: pkg-remote-repo, desc: "install/update from a remote repository"}
           - {id: pkg-local-file, desc: "install from a local RPM file or local repository"}
           - {id: pkg-cdn, desc: "install from the Red Hat CDN (optional drill; requires your own subscription)", optional: true}
+          - {id: pkg-url, desc: "install a package directly from a URL"}
       - id: rhcsa.deploy.bootloader
         text: Modify the system bootloader
         facets:
           - {id: kernel-args, desc: "add or remove kernel command-line arguments"}
           - {id: grub-timeout, desc: "change GRUB settings such as the timeout"}
+          - {id: default-kernel, desc: "choose the default boot kernel"}
 
   - id: networking
     title: Manage basic networking
@@ -294,6 +317,8 @@ domains:
         facets:
           - {id: ipv4-static, desc: "static IPv4 address, gateway and DNS"}
           - {id: ipv6-static, desc: "static IPv6 address"}
+          - {id: ipv4-secondary, desc: "additional IPv4 address on a connection"}
+          - {id: ipv6-gateway-dns, desc: "IPv6 gateway and DNS server"}
       - id: rhcsa.networking.name-resolution
         text: Configure hostname resolution
         facets:
@@ -319,12 +344,14 @@ domains:
           - {id: user-create, desc: "create a user with specific attributes (UID, shell, home, comment)"}
           - {id: user-modify, desc: "modify an existing user"}
           - {id: user-delete, desc: "delete a user (with or without home)"}
+          - {id: skel, desc: "default files for new accounts (/etc/skel)"}
       - id: rhcsa.users.passwords
         text: Change passwords and adjust password aging for local user accounts
         facets:
           - {id: set-password, desc: "set a user's password"}
           - {id: chage, desc: "set password aging for an existing user"}
           - {id: login-defs, desc: "set password aging defaults for new users"}
+          - {id: pwquality, desc: "password quality rules (pwquality)"}
       - id: rhcsa.users.groups
         text: Create, delete, and modify local groups and group memberships
         facets:
@@ -355,11 +382,13 @@ domains:
         text: Configure key-based authentication for SSH
         facets:
           - {id: ssh-keygen-copy, desc: "generate a key pair and authorize it on another system"}
+          - {id: sshd-root-login, desc: "control how root may log in over SSH"}
       - id: rhcsa.security.selinux-modes
         text: Set enforcing and permissive modes for SELinux
         facets:
           - {id: selinux-enforcing, desc: "set enforcing mode persistently"}
           - {id: selinux-permissive, desc: "set permissive mode persistently"}
+          - {id: permissive-domain, desc: "make a single SELinux domain permissive"}
       - id: rhcsa.security.selinux-contexts
         text: List and identify SELinux file and process context
         facets:
@@ -370,6 +399,7 @@ domains:
         facets:
           - {id: restorecon, desc: "restore default contexts with restorecon"}
           - {id: fcontext-rule, desc: "persistent file-context rule with semanage fcontext"}
+          - {id: fcontext-equivalence, desc: "label a new location like an existing one (equivalence or explicit types)"}
       - id: rhcsa.security.selinux-ports
         text: Manage SELinux port labels
         facets:

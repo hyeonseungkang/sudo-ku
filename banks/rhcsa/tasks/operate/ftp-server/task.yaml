@@ -1,0 +1,62 @@
+title: Provide anonymous FTP downloads with vsftpd
+primary: rhcsa.operate.network-services
+objectives: [rhcsa.operate.network-services, rhcsa.deploy.services, rhcsa.security.firewall, rhcsa.software.rpm-packages]
+facets:
+  - rhcsa.operate.network-services:install-network-service
+  - rhcsa.deploy.services:service-enable
+  - rhcsa.security.firewall:firewall-service
+  - rhcsa.software.rpm-packages:rpm-install
+difficulty: medium
+difficulty_reason: >
+  Install, configure (anonymous access is off by default), enable a network service and open the
+  firewall for it, then verify from another system.
+estimated_minutes: 8
+node: node2
+exclusive: [ftp-node2]
+params:
+  word: {pool: words}
+
+prompt: |
+  On node2, set up an FTP server with **vsftpd**:
+
+  - anonymous users can log in and download files from the `pub` directory (`/var/ftp/pub`)
+  - the file `/var/ftp/pub/{{word}}-notes.txt` contains the line `{{word}} release notes`
+  - the service starts at boot, and other systems on the lab network (such as node1) can use it
+
+  SELinux must stay in enforcing mode.
+
+requirements:
+  R1: "node1 can download pub/{{word}}-notes.txt anonymously over FTP"
+  R2: "vsftpd is enabled at boot"
+  R3: "SELinux stays enforcing"
+
+checks:
+  - id: download
+    covers: [R1]
+    on: node1
+    desc: "anonymous FTP from node1: pub/{{word}}-notes.txt"
+    run: |
+      python3 - <<'PY'
+      import ftplib, io, sys
+      ftp = ftplib.FTP("{{lab.node2.ip}}", timeout=15)
+      ftp.login()
+      buf = io.BytesIO()
+      ftp.retrbinary("RETR pub/{{word}}-notes.txt", buf.write)
+      ftp.quit()
+      sys.exit(0 if buf.getvalue().decode().strip() == "{{word}} release notes" else 1)
+      PY
+  - id: enabled
+    covers: [R2]
+    on: node2
+    desc: vsftpd enabled and active
+    run: systemctl is-enabled -q vsftpd && systemctl is-active -q vsftpd
+  - id: enforcing
+    guard: true
+    covers: [R3]
+    on: node2
+    desc: SELinux enforcing
+    run: test "$(getenforce)" = Enforcing
+
+references:
+  - "man vsftpd.conf(5) (anonymous_enable, anon_root)"
+  - "man ftpd_selinux(8) (public_content_t), man firewall-cmd(1) (--add-service=ftp)"

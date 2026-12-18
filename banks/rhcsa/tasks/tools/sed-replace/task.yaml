@@ -1,0 +1,46 @@
+title: Replace text in a file with sed
+primary: rhcsa.tools.edit-files
+objectives: [rhcsa.tools.edit-files, rhcsa.tools.redirection]
+facets:
+  - rhcsa.tools.edit-files:sed-substitute
+  - rhcsa.tools.redirection:redirect-stdout
+difficulty: easy
+difficulty_reason: One sed substitution; the trap is replacing only the first match of each line.
+estimated_minutes: 4
+node: node1
+params:
+  word: {pool: words}
+  old: {choice: [legacy01.lab.example.com, db-old.lab.example.com, alpha.lab.example.com]}
+  new: {choice: [core01.lab.example.com, db-new.lab.example.com, omega.lab.example.com]}
+
+prompt: |
+  On node1, create the file `/root/{{word}}.conf`: a copy of
+  `/usr/share/doc/lab/{{word}}-template.conf` in which **every** occurrence of `{{old}}` is
+  replaced by `{{new}}`. Everything else stays the same. The template itself must not change.
+
+requirements:
+  R1: "/root/{{word}}.conf is the template with every {{old}} replaced"
+  R2: "the template is unchanged"
+
+checks:
+  - id: replaced
+    covers: [R1]
+    desc: "/root/{{word}}.conf has every occurrence replaced"
+    run: |
+      python3 - <<'PY'
+      import sys
+      want = open("/usr/share/doc/lab/{{word}}-template.conf").read().replace("{{old}}", "{{new}}")
+      try:
+          got = open("/root/{{word}}.conf").read()
+      except OSError:
+          sys.exit(1)
+      sys.exit(0 if got == want else 1)
+      PY
+  - id: template
+    guard: true
+    covers: [R2]
+    desc: template unchanged
+    run: cd /usr/share/doc/lab && sha256sum -c --quiet /etc/autorelabel/{{word}}-template.sha256
+
+references:
+  - "man sed(1) (s command, g flag), info sed"

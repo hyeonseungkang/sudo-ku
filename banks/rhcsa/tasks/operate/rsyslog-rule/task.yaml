@@ -1,0 +1,50 @@
+title: Send messages to a log file with an rsyslog rule
+primary: rhcsa.operate.logs
+objectives: [rhcsa.operate.logs]
+facets:
+  - rhcsa.operate.logs:rsyslog-rule
+  - rhcsa.operate.logs:log-files
+difficulty: medium
+difficulty_reason: >
+  A selector (facility and priority) and an action in a persistent rsyslog file, a restart, and a
+  test message sent with the matching facility; the default facility of logger is the trap.
+estimated_minutes: 6
+node: node2
+params:
+  word: {pool: words}
+  n: {choice: [3, 4, 5, 6]}
+  prio: {choice: [debug, info, warning]}
+
+prompt: |
+  On node2:
+
+  1. Configure rsyslog so that **every** message of the facility `local{{n}}`, of any priority
+     (`debug` and higher), is written to the file `/var/log/{{word}}.log`. The rule must survive
+     reboots.
+  2. Send a test message with the text `{{word}} test message`, facility `local{{n}}` and priority
+     `{{prio}}`, so that it is in `/var/log/{{word}}.log`.
+
+requirements:
+  R1: "messages of local{{n}} with any priority go to /var/log/{{word}}.log after a reboot"
+  R2: "the test message is in /var/log/{{word}}.log"
+
+checks:
+  - id: rule
+    covers: [R1]
+    desc: "local{{n}}.debug messages reach /var/log/{{word}}.log"
+    run: |
+      tag="autorelabel-probe-$$-$RANDOM"
+      logger -p local{{n}}.debug -t "$tag" "probe"
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        if grep -q "$tag" /var/log/{{word}}.log 2>/dev/null; then exit 0; fi
+        sleep 1
+      done
+      exit 1
+  - id: message
+    covers: [R2]
+    desc: "the test message is in /var/log/{{word}}.log"
+    run: grep -q '{{word}} test message' /var/log/{{word}}.log
+
+references:
+  - "RHEL 10: Configuring basic system settings > Reviewing and filtering logs > Configuring rsyslog"
+  - "man rsyslog.conf(5) (selectors: facility.priority), man logger(1) (-p)"

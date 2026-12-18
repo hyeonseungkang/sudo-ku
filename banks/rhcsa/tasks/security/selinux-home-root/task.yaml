@@ -1,0 +1,58 @@
+title: SELinux labels for a new home directory location
+primary: rhcsa.security.selinux-restore
+objectives: [rhcsa.security.selinux-restore, rhcsa.security.selinux-contexts, rhcsa.users.accounts]
+facets:
+  - rhcsa.security.selinux-restore:fcontext-equivalence
+  - rhcsa.security.selinux-restore:restorecon
+  - rhcsa.security.selinux-contexts:file-context
+  - rhcsa.users.accounts:user-create
+difficulty: hard
+difficulty_reason: >
+  A user with a home directory outside /home, and persistent SELinux labelling of a whole new tree
+  (the base, the home directories and their content) that must survive a relabel.
+estimated_minutes: 9
+node: node1
+params:
+  base: {choice: [rhome, staffhome, exthome]}
+  user: {pool: usernames}
+
+prompt: |
+  On node1, home directories of new staff members will live under `/{{base}}` instead of `/home`.
+
+  1. Create the user `{{user}}` with the home directory `/{{base}}/{{user}}`.
+  2. SELinux must label `/{{base}}`, the home directories in it and their content the same way as
+     `/home`, its home directories and their content. The labels must be correct now and survive
+     a full file system relabel.
+
+requirements:
+  R1: "{{user}} exists with home /{{base}}/{{user}} (owned by {{user}})"
+  R2: "the SELinux policy labels /{{base}} like /home (home_root_t, user_home_dir_t, user_home_t)"
+  R3: "the files carry those labels"
+
+checks:
+  - id: user
+    covers: [R1]
+    desc: "{{user}}: home /{{base}}/{{user}}, owned by the user"
+    run: |
+      test "$(getent passwd {{user}} | cut -d: -f6)" = /{{base}}/{{user}}
+      test "$(stat -c %U /{{base}}/{{user}})" = {{user}}
+  - id: policy
+    covers: [R2]
+    desc: matchpathcon gives home_root_t, user_home_dir_t and user_home_t
+    run: |
+      t() { matchpathcon -n "$1" | cut -d: -f3; }
+      test "$(t /{{base}})" = home_root_t
+      test "$(t /{{base}}/{{user}})" = user_home_dir_t
+      test "$(t /{{base}}/{{user}}/.bashrc)" = user_home_t
+  - id: labels
+    covers: [R3]
+    desc: the files carry the labels
+    run: |
+      t() { stat -c %C "$1" | cut -d: -f3; }
+      test "$(t /{{base}})" = home_root_t
+      test "$(t /{{base}}/{{user}})" = user_home_dir_t
+      test "$(t /{{base}}/{{user}}/.bashrc)" = user_home_t
+
+references:
+  - "RHEL 10: Using SELinux > Changing SELinux context mappings (semanage fcontext, equivalence)"
+  - "man semanage-fcontext(8) (-e, -t), man restorecon(8), man useradd(8) (-d, -m)"

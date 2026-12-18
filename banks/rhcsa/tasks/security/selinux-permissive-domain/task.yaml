@@ -1,0 +1,39 @@
+title: Make one SELinux domain permissive
+primary: rhcsa.security.selinux-modes
+objectives: [rhcsa.security.selinux-modes]
+facets: [rhcsa.security.selinux-modes:permissive-domain]
+difficulty: easy
+difficulty_reason: One semanage command; the trap is switching the whole system to permissive mode.
+estimated_minutes: 4
+node: node1
+exclusive: [selinux-mode-node1]
+params:
+  domain: {choice: [httpd_t, squid_t, named_t, ftpd_t]}
+
+prompt: |
+  On node1, a service running in the SELinux domain `{{domain}}` needs to be debugged. Make
+  **only** the domain `{{domain}}` permissive, persistently. The system as a whole must stay in
+  enforcing mode, now and after reboots.
+
+requirements:
+  R1: "{{domain}} is a permissive domain after a reboot"
+  R2: "SELinux stays in enforcing mode"
+
+checks:
+  - id: permissive
+    covers: [R1]
+    desc: "semanage permissive lists {{domain}}"
+    run: |
+      out="$(semanage permissive -l)"
+      grep -qw '{{domain}}' <<<"$out"
+  - id: enforcing
+    guard: true
+    covers: [R2]
+    desc: getenforce reports Enforcing and the config says enforcing
+    run: |
+      test "$(getenforce)" = Enforcing
+      grep -Eq '^[[:space:]]*SELINUX[[:space:]]*=[[:space:]]*enforcing[[:space:]]*$' /etc/selinux/config
+
+references:
+  - "RHEL 10: Using SELinux > Changing SELinux states and modes > Permissive domains"
+  - "man semanage-permissive(8)"

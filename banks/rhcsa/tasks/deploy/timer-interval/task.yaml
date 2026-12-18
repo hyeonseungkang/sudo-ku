@@ -1,0 +1,57 @@
+title: Run a job at a fixed interval with a systemd timer
+primary: rhcsa.deploy.scheduling
+objectives: [rhcsa.deploy.scheduling, rhcsa.deploy.services]
+facets:
+  - rhcsa.deploy.scheduling:timer-interval
+  - rhcsa.deploy.services:service-enable
+difficulty: medium
+difficulty_reason: >
+  Monotonic timer settings (relative to boot and to the last run) instead of a calendar time, two
+  unit files, and enabling the timer rather than the service.
+estimated_minutes: 8
+node: node1
+params:
+  word: {pool: words}
+  boot: {choice: [2, 3, 5]}
+  every: {choice: [10, 15, 20]}
+
+prompt: |
+  On node1, create a systemd **service** unit `{{word}}-ping.service` that runs (once, then exits):
+
+      /usr/bin/logger -p user.notice -t {{word}} "interval job"
+
+  and a systemd **timer** `{{word}}-ping.timer` that starts that service **{{boot}} minutes after
+  the system boots** and then again **every {{every}} minutes**, counted from the last time the
+  service was started. The timer must be active now and after reboots.
+
+requirements:
+  R1: "{{word}}-ping.service runs the logger command"
+  R2: "the timer fires {{boot}} min after boot and every {{every}} min after the last run"
+  R3: "the timer is enabled and active"
+
+checks:
+  - id: service
+    covers: [R1]
+    desc: "{{word}}-ping.service runs logger -t {{word}}"
+    run: |
+      systemctl cat {{word}}-ping.service >/dev/null 2>&1
+      exec_start="$(systemctl show -p ExecStart {{word}}-ping.service)"
+      grep -q 'logger' <<<"$exec_start"
+      grep -q -- '{{word}}' <<<"$exec_start"
+  - id: schedule
+    covers: [R2]
+    desc: "OnBootSec={{boot}}min (or OnStartupSec) and OnUnitActiveSec={{every}}min"
+    run: |
+      mono="$(systemctl show -p TimersMonotonic {{word}}-ping.timer)"
+      grep -Eq '(OnBootUSec|OnStartupUSec)={{boot}}min ' <<<"$mono"
+      grep -q 'OnUnitActiveUSec={{every}}min ' <<<"$mono"
+      cal="$(systemctl show -p TimersCalendar --value {{word}}-ping.timer)"
+      test -z "$cal"
+  - id: enabled
+    covers: [R3]
+    desc: timer enabled and active
+    run: systemctl is-enabled -q {{word}}-ping.timer && systemctl is-active -q {{word}}-ping.timer
+
+references:
+  - "RHEL 10: Using systemd unit files to customize and optimize your system > Working with systemd timer units"
+  - "man systemd.timer(5) (OnBootSec, OnUnitActiveSec), man systemd.time(7) (time spans)"

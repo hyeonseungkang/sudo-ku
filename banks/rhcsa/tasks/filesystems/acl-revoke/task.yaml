@@ -1,0 +1,76 @@
+title: Revoke, deny and limit access with ACLs
+primary: rhcsa.filesystems.permissions
+objectives: [rhcsa.filesystems.permissions]
+facets: [rhcsa.filesystems.permissions:acl-revoke-mask]
+difficulty: hard
+difficulty_reason: >
+  Three different ACL operations (remove one entry, deny one member of the owning group, limit
+  with the mask) where the obvious shortcuts (setfacl -b, chmod g-w, rewriting the user's entry)
+  break another requirement.
+estimated_minutes: 9
+node: node2
+params:
+  word: {pool: words}
+  group: {pool: groupnames}
+  member1: {pool: usernames}
+  member2: {pool: usernames}
+  former: {pool: usernames}
+  auditor: {pool: usernames}
+
+prompt: |
+  On node2, the group `{{group}}` has the members `{{member1}}` and `{{member2}}`. In
+  `/srv/{{word}}/`:
+
+  - `plan.txt` belongs to `root:{{group}}` (mode 0660) and has an ACL entry that gives the former
+    team member `{{former}}` read and write access.
+  - `report.txt` belongs to `root:root` (mode 0640) and has an ACL entry that gives `{{auditor}}`
+    read and write access.
+
+  Without changing owners, groups or the normal permission bits:
+
+  1. Remove the ACL entry of `{{former}}` from `plan.txt`.
+  2. `{{member1}}` must have **no access at all** to `plan.txt`; the other members of `{{group}}`
+     keep read and write access.
+  3. On `report.txt`, limit the **effective** rights of every ACL entry to read-only, **without
+     changing** the entry of `{{auditor}}` itself (it must still list `rw-`).
+
+requirements:
+  R1: "{{former}} has no ACL entry and no access on plan.txt"
+  R2: "{{member1}} can neither read nor write plan.txt"
+  R3: "{{member2}} keeps read and write access to plan.txt"
+  R4: "report.txt: mask r--, {{auditor}}'s entry still rw-, effective read-only"
+
+checks:
+  - id: revoked
+    covers: [R1]
+    desc: "no ACL entry and no access for {{former}}"
+    run: |
+      ! getfacl -cp /srv/{{word}}/plan.txt 2>/dev/null | grep -q '^user:{{former}}:' || exit 1
+      ! runuser -u {{former}} -- test -r /srv/{{word}}/plan.txt || exit 1
+  - id: denied
+    covers: [R2]
+    desc: "{{member1}} cannot read or write plan.txt"
+    run: |
+      ! runuser -u {{member1}} -- test -r /srv/{{word}}/plan.txt || exit 1
+      ! runuser -u {{member1}} -- test -w /srv/{{word}}/plan.txt || exit 1
+  - id: group-kept
+    guard: true
+    covers: [R3]
+    desc: "{{member2}} can still read and write plan.txt; owners and modes unchanged"
+    run: |
+      runuser -u {{member2}} -- test -r /srv/{{word}}/plan.txt
+      runuser -u {{member2}} -- test -w /srv/{{word}}/plan.txt
+      test "$(stat -c '%U:%G' /srv/{{word}}/plan.txt /srv/{{word}}/report.txt | xargs)" = "root:{{group}} root:root"
+  - id: mask
+    covers: [R4]
+    desc: "report.txt: mask::r--, user:{{auditor}}:rw- (effective r--)"
+    run: |
+      acl="$(getfacl -cp /srv/{{word}}/report.txt)"
+      grep -qx 'mask::r--' <<<"$acl"
+      grep -Eq '^user:{{auditor}}:rw-([[:space:]]|$)' <<<"$acl"
+      runuser -u {{auditor}} -- test -r /srv/{{word}}/report.txt
+      ! runuser -u {{auditor}} -- test -w /srv/{{word}}/report.txt || exit 1
+
+references:
+  - "RHEL 10: Managing file systems > Managing access control lists"
+  - "man setfacl(1) (-x, -m, mask), man getfacl(1), man acl(5) (ACCESS CHECK ALGORITHM)"

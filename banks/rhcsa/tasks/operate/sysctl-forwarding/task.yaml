@@ -1,0 +1,44 @@
+title: Persist kernel parameters with sysctl
+primary: rhcsa.operate.tuned
+objectives: [rhcsa.operate.tuned]
+facets: [rhcsa.operate.tuned:sysctl-persistent]
+difficulty: easy
+difficulty_reason: Two kernel parameters in a sysctl drop-in file; the trap is a runtime-only change.
+estimated_minutes: 4
+node: node2
+exclusive: [sysctl-node2]
+
+prompt: |
+  node2 will route packets between networks. Configure its kernel so that:
+
+  - IPv4 forwarding is enabled (`net.ipv4.ip_forward`)
+  - IPv6 forwarding is enabled on all interfaces (`net.ipv6.conf.all.forwarding`)
+
+  Both settings must be active now and after every reboot.
+
+requirements:
+  R1: "net.ipv4.ip_forward is 1 after a reboot"
+  R2: "net.ipv6.conf.all.forwarding is 1 after a reboot"
+  R3: "the lab addresses of node2 still work"
+
+checks:
+  - id: ipv4
+    covers: [R1]
+    desc: net.ipv4.ip_forward = 1
+    run: test "$(sysctl -n net.ipv4.ip_forward)" = 1
+  - id: ipv6
+    covers: [R2]
+    desc: net.ipv6.conf.all.forwarding = 1
+    run: test "$(sysctl -n net.ipv6.conf.all.forwarding)" = 1
+  - id: addresses
+    guard: true
+    covers: [R3]
+    desc: node2 keeps its IPv4 and IPv6 lab addresses
+    run: |
+      nic="$(sed -n 's/^lab_nic=//p' /etc/autorelabel/facts)"
+      ip -4 -o addr show dev "$nic" | grep -qw '{{lab.node2.ip}}/{{lab.prefix}}'
+      ip -6 -o addr show dev "$nic" | grep -qw '{{lab.node2.ipv6}}/64'
+
+references:
+  - "RHEL 10: Managing, monitoring, and updating the kernel > Configuring kernel parameters at runtime"
+  - "man sysctl(8), man sysctl.d(5)"

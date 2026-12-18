@@ -1,0 +1,58 @@
+title: Reorder and transform script arguments
+primary: rhcsa.scripts.inputs
+objectives: [rhcsa.scripts.inputs, rhcsa.scripts.conditionals]
+facets:
+  - rhcsa.scripts.inputs:transform-args
+  - rhcsa.scripts.inputs:positional-args
+  - rhcsa.scripts.inputs:arg-count
+  - rhcsa.scripts.conditionals:exit-status
+difficulty: medium
+difficulty_reason: >
+  Positional parameters in a different order, a case conversion with parameter expansion, and
+  argument checking with a usage message on standard error.
+estimated_minutes: 7
+node: node2
+params:
+  name: {choice: [revargs, flip3, backwards]}
+
+prompt: |
+  On node2, create the executable script `/usr/local/bin/{{name}}` that takes **exactly three**
+  arguments and prints them in **reverse order**, converted to **lower case**, separated by single
+  spaces, on one line. For example:
+
+      $ {{name}} Alpha BETA gamma
+      gamma beta alpha
+
+  Called with any other number of arguments, it prints `Usage: {{name}} A B C` to standard
+  **error** and exits with status **1** (printing nothing on standard output).
+
+requirements:
+  R1: "three arguments: reversed and lower-cased on one line, exit 0"
+  R2: "any other number of arguments: usage on stderr, exit 1"
+
+checks:
+  - id: reverse
+    covers: [R1]
+    desc: arguments reversed and lower-cased
+    run: |
+      test -x /usr/local/bin/{{name}}
+      test "$(/usr/local/bin/{{name}} One TWO three)" = "three two one"
+      test "$(/usr/local/bin/{{name}} x Y Zed)" = "zed y x"
+      /usr/local/bin/{{name}} A b C >/dev/null
+  - id: usage
+    covers: [R2]
+    desc: wrong argument count gives the usage on stderr and exit 1
+    run: |
+      for args in "" "a b" "a b c d"; do
+        rc=0
+        # shellcheck disable=SC2086
+        out="$(/usr/local/bin/{{name}} $args 2>/dev/null)" || rc=$?
+        test "$rc" = 1
+        test -z "$out"
+        # shellcheck disable=SC2086
+        err="$(/usr/local/bin/{{name}} $args 2>&1 >/dev/null)" || true
+        test "$err" = "Usage: {{name}} A B C"
+      done
+
+references:
+  - "man bash(1) (Positional Parameters, Parameter Expansion: ${parameter,,}, Special Parameters $#)"

@@ -9,7 +9,7 @@ This page lists every objective line from Red Hat's current exam pages for the [
 > Each objective line is split into the specific skills it can test, called facets (for example, "Configure autofs" has a direct map, an indirect map and a wildcard home-directory map). A line counts as covered when it has a primary task, and the project's quality gate requires at least two tasks per line. The detailed reports, with every facet and the tasks that practise it, are [COVERAGE-RHCSA.md](../COVERAGE-RHCSA.md) and [COVERAGE-RHCE.md](../COVERAGE-RHCE.md).
 
 <!-- objectives:rhcsa -->
-## RHCSA (EX200): 62 of 62 objective lines covered, 102 tasks
+## RHCSA (EX200): 62 of 62 objective lines covered, 127 tasks
 
 **Understand and use essential tools**
 

@@ -1,0 +1,47 @@
+title: Case-insensitive and recursive searches with grep
+primary: rhcsa.tools.grep
+objectives: [rhcsa.tools.grep, rhcsa.tools.redirection]
+facets:
+  - rhcsa.tools.grep:grep-ignore-case
+  - rhcsa.tools.grep:grep-recursive
+  - rhcsa.tools.grep:grep-regex
+  - rhcsa.tools.grep:grep-save
+  - rhcsa.tools.redirection:redirect-stdout
+difficulty: medium
+difficulty_reason: >
+  An anchored, case-insensitive pattern and a recursive search whose output format (file name
+  and line, not just file names) is given.
+estimated_minutes: 6
+node: node2
+params:
+  word: {pool: words}
+  key: {choice: [listen, timeout, maxclients]}
+  needle: {choice: [database, backend, cache]}
+
+prompt: |
+  On node2:
+
+  1. From the file `/usr/share/doc/lab/{{word}}-app.conf`, save every line that **starts** with
+     `{{key}}`, in any combination of upper and lower case, into `/root/{{word}}-{{key}}.txt`,
+     in the original order.
+  2. Search **all files** under `/etc/{{word}}/` (including subdirectories) for lines containing
+     `{{needle}}` (case-sensitive), and save the matching lines into `/root/{{word}}-search.txt`,
+     each one prefixed with the full path of its file, as `grep -r` prints them
+     (`/etc/{{word}}/...:matching line`).
+
+requirements:
+  R1: "the {{key}} lines are saved in order, matched case-insensitively at the start of the line"
+  R2: "every line containing {{needle}} under /etc/{{word}} is saved with its file name"
+
+checks:
+  - id: ignore-case
+    covers: [R1]
+    desc: "lines starting with {{key}} in any case"
+    run: diff <(grep -i '^{{key}}' /usr/share/doc/lab/{{word}}-app.conf) /root/{{word}}-{{key}}.txt >/dev/null
+  - id: recursive
+    covers: [R2]
+    desc: "grep -r {{needle}} /etc/{{word}} output"
+    run: diff <(grep -r '{{needle}}' /etc/{{word}} | sort) <(sort /root/{{word}}-search.txt) >/dev/null
+
+references:
+  - "man grep(1) (-i, -r, ^ anchor, OUTPUT LINE PREFIX CONTROL)"
