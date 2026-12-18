@@ -95,7 +95,7 @@ class HomeScreen(Screen[None]):
         oid = event.option.id
         app = self.app
         if oid == "quit":
-            app.exit()
+            app.confirm_quit()
         elif oid == "doctor":
             self.action_doctor()
         elif oid == "settings":
