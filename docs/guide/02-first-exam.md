@@ -113,7 +113,7 @@ The results screen shows:
 - every task with ✔ (full points), ◐ (partial points) or ✘ (no points),
 - for the selected task, every check with its result, and a note on any check that **worked before the reboot, not after**.
 
-Press `v` to read the selected task's solution, with references to Red Hat's documentation. Press `t` to **retake** the same exam from its starting point. Press Escape to go home.
+Press `v` to read the selected task's solution, with references to Red Hat's documentation. Press `t` to **retake** the same exam from its starting point, or `c` to **continue** it from where you submitted, with the time that was left (see [Grading and results](05-grading-and-results.md#continuing-from-where-you-submitted)). Press Escape to go home.
 
 > **What should I do after my first exam?**
 > Read the solution of every task that wasn't ✔, even the ones you passed partly; the persistence notes are the most useful part. Then practise the weak ones in [Practice mode](06-practice.md), and check **Progress and history** on the home screen, which lists your weakest objectives across all your attempts.
