@@ -215,6 +215,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.filesystems.acl-revoke": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "5f2e73d6d5c3",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.filesystems.autofs-direct": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1052,6 +1064,30 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.storage.thin-provision": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "2aa2d22051cb",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
+  "rhcsa.storage.vdo-volume": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "990fb03a0d73",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },

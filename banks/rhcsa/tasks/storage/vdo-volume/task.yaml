@@ -1,0 +1,62 @@
+title: Create a VDO logical volume
+primary: rhcsa.storage.lv
+objectives: [rhcsa.storage.lv, rhcsa.storage.partitions, rhcsa.storage.vg, rhcsa.filesystems.create-mount, rhcsa.software.rpm-packages]
+facets:
+  - rhcsa.storage.lv:lv-vdo
+  - rhcsa.storage.partitions:gpt-create
+  - rhcsa.storage.vg:vg-create
+  - rhcsa.filesystems.create-mount:fs-xfs
+  - rhcsa.software.rpm-packages:rpm-install
+difficulty: hard
+difficulty_reason: >
+  Partition, volume group, a VDO volume with separate physical and logical sizes (and the vdo
+  tools it needs), a file system and a persistent mount, in that order.
+estimated_minutes: 12
+node: node1
+resources:
+  disk: {node1.disk1: 5150}
+params:
+  vg: {choice: [vdovg, dedupvg, compvg]}
+  lv: {choice: [vdolv, dedup, archive]}
+  vsize: {choice: [20, 30, 50]}
+
+prompt: |
+  On node1:
+
+  1. Create a new **5 GiB** partition on `{{lab.node1.disk1}}` and use it as the only physical
+     volume of a new volume group `{{vg}}`.
+  2. In `{{vg}}`, create a **VDO** logical volume `{{lv}}` with a **logical (virtual) size of
+     {{vsize}} GiB** that uses all the space of the volume group.
+  3. Format it with **XFS** and mount it at `/mnt/{{lv}}`, automatically at every boot.
+
+requirements:
+  R1: "{{vg}} uses one physical volume on {{lab.node1.disk1}} of about 5 GiB"
+  R2: "{{vg}}/{{lv}} is a VDO volume of {{vsize}} GiB"
+  R3: "it holds XFS mounted at /mnt/{{lv}} after a reboot"
+
+checks:
+  - id: vg
+    covers: [R1]
+    desc: "{{vg}}: one PV on {{lab.node1.disk1}}, 4.8-5.2 GiB"
+    run: |
+      pvs="$(pvs --noheadings -o pv_name -S vg_name={{vg}} | tr -d ' ')"
+      test "$(wc -l <<<"$pvs")" = 1
+      case "$pvs" in {{lab.node1.disk1}}*) ;; *) exit 1 ;; esac
+      size="$(vgs --noheadings --units m --nosuffix -o vg_size {{vg}} | tr -d ' ' | cut -d. -f1)"
+      test "$size" -ge 4900 && test "$size" -le 5300
+  - id: vdo
+    covers: [R2]
+    desc: "{{vg}}/{{lv}} is VDO with {{vsize}} GiB"
+    run: |
+      test "$(lvs --noheadings -o segtype {{vg}}/{{lv}} | tr -d ' ')" = vdo
+      test "$(lvs --noheadings --units g --nosuffix -o lv_size {{vg}}/{{lv}} | tr -d ' ')" = "{{vsize}}.00"
+  - id: mounted
+    covers: [R3]
+    desc: "XFS on {{lv}} mounted at /mnt/{{lv}}"
+    run: |
+      test "$(findmnt -no FSTYPE /mnt/{{lv}})" = xfs
+      test "$(readlink -f "$(findmnt -no SOURCE /mnt/{{lv}})")" = "$(readlink -f /dev/{{vg}}/{{lv}})"
+
+references:
+  - "RHEL 10: Configuring and managing logical volumes > Deduplicating and compressing logical volumes (VDO)"
+  - "man lvmvdo(7), man lvcreate(8) (--type vdo, -V), man mkfs.xfs(8) (-K)"

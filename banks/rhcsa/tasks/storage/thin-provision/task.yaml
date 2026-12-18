@@ -1,0 +1,69 @@
+title: Thin provisioning and renaming logical volumes
+primary: rhcsa.storage.lv
+objectives: [rhcsa.storage.lv, rhcsa.storage.non-destructive, rhcsa.filesystems.create-mount, rhcsa.storage.mount-uuid-label]
+facets:
+  - rhcsa.storage.lv:lv-thin
+  - rhcsa.storage.lv:lv-rename
+  - rhcsa.storage.non-destructive:add-lv
+  - rhcsa.filesystems.create-mount:fs-xfs
+  - rhcsa.storage.mount-uuid-label:mount-uuid
+difficulty: hard
+difficulty_reason: >
+  Three LVM operations on a thin pool that is in use (rename a mounted thin volume, grow the pool,
+  add a thin volume larger than the pool) without losing data or the existing mount.
+estimated_minutes: 12
+node: node2
+resources:
+  disk: {node2.disk1: 1010}
+params:
+  vg: {choice: [thinvg, poolvg, provvg]}
+  word: {pool: words}
+
+prompt: |
+  On node2, the volume group `{{vg}}` holds the thin pool `pool0` and, in it, the thin volume
+  `tmpvol`, which is mounted at `/srv/{{word}}` and contains data.
+
+  1. Rename the thin volume `tmpvol` to `{{word}}vol`. It must stay mounted at `/srv/{{word}}`
+     at every boot, with its data.
+  2. Grow the thin pool `pool0` to **600 MiB**.
+  3. In `pool0`, create a new thin volume `archvol` with a virtual size of **1 GiB**, format it
+     with **XFS** and mount it at `/srv/{{word}}-arch`, automatically at every boot.
+
+requirements:
+  R1: "the thin volume is called {{word}}vol and is mounted at /srv/{{word}}"
+  R2: "pool0 is 600 MiB"
+  R3: "archvol is a 1 GiB thin volume in pool0 with XFS mounted at /srv/{{word}}-arch"
+  R4: "the data on the renamed volume is intact"
+
+checks:
+  - id: renamed
+    covers: [R1]
+    desc: "{{vg}}/{{word}}vol is a thin volume in pool0 mounted at /srv/{{word}}"
+    run: |
+      test "$(lvs --noheadings -o segtype,pool_lv {{vg}}/{{word}}vol | xargs)" = "thin pool0"
+      ! lvs {{vg}}/tmpvol >/dev/null 2>&1 || exit 1
+      test "$(readlink -f "$(findmnt -no SOURCE /srv/{{word}})")" = "$(readlink -f /dev/{{vg}}/{{word}}vol)"
+  - id: pool
+    covers: [R2]
+    desc: pool0 is 600-640 MiB
+    run: |
+      test "$(lvs --noheadings -o segtype {{vg}}/pool0 | tr -d ' ')" = thin-pool
+      size="$(lvs --noheadings --units m --nosuffix -o lv_size {{vg}}/pool0 | tr -d ' ' | cut -d. -f1)"
+      test "$size" -ge 600 && test "$size" -le 640
+  - id: archvol
+    covers: [R3]
+    desc: "archvol: thin in pool0, 1 GiB, XFS at /srv/{{word}}-arch"
+    run: |
+      test "$(lvs --noheadings -o segtype,pool_lv {{vg}}/archvol | xargs)" = "thin pool0"
+      test "$(lvs --noheadings --units m --nosuffix -o lv_size {{vg}}/archvol | tr -d ' ' | cut -d. -f1)" = 1024
+      test "$(findmnt -no FSTYPE /srv/{{word}}-arch)" = xfs
+      test "$(readlink -f "$(findmnt -no SOURCE /srv/{{word}}-arch)")" = "$(readlink -f /dev/{{vg}}/archvol)"
+  - id: data
+    guard: true
+    covers: [R4]
+    desc: data intact
+    run: cd /srv/{{word}} && sha256sum -c --quiet /etc/autorelabel/{{word}}-data.sha256
+
+references:
+  - "RHEL 10: Configuring and managing logical volumes > Creating and managing thin-provisioned logical volumes"
+  - "man lvmthin(7), man lvrename(8), man lvextend(8)"
