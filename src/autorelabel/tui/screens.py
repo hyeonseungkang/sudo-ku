@@ -378,6 +378,14 @@ class SettingsScreen(Screen[None]):
         st = config.load()
         with VerticalScroll(id="form"):
             yield Static("Settings", classes="title")
+            yield Label("Hypervisor", classes="field-label")
+            yield Static("What runs the lab VMs. Changing it shuts the current lab's VMs down (their disks stay) "
+                         "and abandons a prepared exam; the next exam builds the other hypervisor's box and lab "
+                         "if they are missing.", classes="field-help")
+            with RadioSet(id="provider"):
+                for p in config.PROVIDERS:
+                    label = {"libvirt": "libvirt / KVM (recommended)", "virtualbox": "VirtualBox"}[p]
+                    yield RadioButton(label, value=st.provider == p, id=f"prov-{p}")
             yield Label("Root password for the lab nodes", classes="field-label")
             yield Static("Choose your own and you never have to look it up: every node's root account gets it "
                          "when an exam or practice starts. Only for the lab, so don't reuse a password you use "
@@ -407,11 +415,28 @@ class SettingsScreen(Screen[None]):
             yield Input(value=st.iso_path, placeholder="/path/to/rhel-10.x-x86_64-dvd.iso", id="iso")
             yield Label("Networks (change only if they collide with yours)", classes="field-label")
             yield Input(value=st.mgmt_subnet, id="mgmt")
-            yield Input(value=st.lab_subnet_libvirt, id="labnet")
+            yield Input(value=st.lab_subnet_libvirt, id="labnet")          # the lab network, libvirt
+            yield Input(value=st.lab_subnet_virtualbox, id="labnet-vb")    # the lab network, VirtualBox
         with Horizontal(id="form-buttons"):
             yield Button("Save", id="save", variant="primary")
             yield Button("Back", id="back")
         yield Footer()
+
+    def on_mount(self) -> None:
+        self._show_lab_network(config.load().provider or "libvirt")
+
+    def _target(self) -> str:
+        pressed = self.query_one("#provider", RadioSet).pressed_button
+        return (pressed.id or "").removeprefix("prov-") if pressed else (config.load().provider or "libvirt")
+
+    def _show_lab_network(self, provider: str) -> None:
+        """Only the chosen hypervisor's lab network is shown: each has its own."""
+        self.query_one("#labnet", Input).display = provider != "virtualbox"
+        self.query_one("#labnet-vb", Input).display = provider == "virtualbox"
+
+    def on_radio_set_changed(self, event: RadioSet.Changed) -> None:
+        if event.radio_set.id == "provider":
+            self._show_lab_network(self._target())
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "back":
@@ -453,9 +478,74 @@ class SettingsScreen(Screen[None]):
         st.iso_path = self.query_one("#iso", Input).value
         st.mgmt_subnet = self.query_one("#mgmt", Input).value
         st.lab_subnet_libvirt = self.query_one("#labnet", Input).value
-        config.save(st)
-        self.notify("Settings saved.")
-        self.dismiss(None)
+        st.lab_subnet_virtualbox = self.query_one("#labnet-vb", Input).value
+        config.save(st)                       # everything but the hypervisor, which takes a few steps
+        target = self._target()
+        if target == st.provider:
+            self.notify("Settings saved.")
+            self.dismiss(None)
+            return
+        self.query_one("#save", Button).disabled = True
+        self.check_switch(target)
+
+    @work(thread=True, exclusive=True, group="provider")
+    def check_switch(self, target: str) -> None:
+        from ..engine import Engine
+
+        eng = Engine()
+        try:
+            why = eng.provider_switch_problem(target)
+            running = eng.running_labs() if not why else {}
+            box_ready = box.box_status(eng.settings, target)[0] if not why else False
+        except Exception as exc:             # the hypervisor could not be asked
+            why, running, box_ready = f"could not check: {exc}", {}, False
+        self.app.call_from_thread(self._confirm_switch, target, why, running, box_ready)
+
+    def _confirm_switch(self, target: str, why: str, running: dict[str, list[str]], box_ready: bool) -> None:
+        self.query_one("#save", Button).disabled = False
+        names = {"libvirt": "libvirt / KVM", "virtualbox": "VirtualBox"}
+        st = config.load()
+        if why:
+            self.notify(f"Your other settings are saved. The hypervisor stays {names.get(st.provider, st.provider)}: "
+                        f"{why}", severity="error", timeout=15)
+            return
+        lines = []
+        sess = S.current()
+        if sess and sess.state not in (S.GRADED, S.ABANDONED):
+            lines.append(f"• Your prepared {sess.exam.upper()} {sess.mode} is abandoned: its lab is on "
+                         f"{names.get(sess.provider, sess.provider)}.")
+        if running:
+            vms = ", ".join(f"{exam}-{n}" for exam, ns in running.items() for n in ns)
+            lines.append(f"• These VMs are shut down (their disks and snapshots stay): {vms}.")
+        lines.append("• " + ("Its box is already built." if box_ready else
+                             "Its box isn't built yet: the next exam builds it first, from your RHEL ISO."))
+        if target == "virtualbox":
+            lines.append(f"• The lab network is {st.lab_subnet_virtualbox}, and the extra disks are /dev/sdb and "
+                         "/dev/sdc instead of /dev/vdb and /dev/vdc. Close VirtualBox Manager while a lab runs.")
+        else:
+            lines.append(f"• The lab network is {st.lab_subnet_libvirt}, and the extra disks are /dev/vdb "
+                         "and /dev/vdc.")
+        lines.append("• The first exam on it builds its lab. Results and history are kept.")
+
+        def go(yes: bool | None) -> None:
+            if not yes:
+                return
+
+            def fn(step, line, cancel):
+                from ..engine import Engine
+
+                for what in Engine().switch_provider(target, on_step=step):
+                    line(what)
+                return target
+
+            def done(result: str | None) -> None:
+                if result:
+                    self.app.notify(f"The hypervisor is now {names[result]}.")
+                    self.dismiss(None)
+
+            self.app.push_screen(OperationScreen(f"Switching to {names[target]}", fn, cancellable=False), done)
+
+        self.app.push_screen(Confirm(f"Switch to {names[target]}?", "\n".join(lines), yes="Switch"), go)
 
     def action_back(self) -> None:
         self.dismiss(None)
