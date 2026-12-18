@@ -23,8 +23,6 @@ prompt: |
   - both must be able to enter the directory, and **new files** created in `/srv/{{word}}` must
     automatically grant `{{writer}}` read and write access
 
-  (ACL tools may need to be installed.)
-
 requirements:
   R1: "{{reader}} can read but not write budget.csv"
   R2: "{{writer}} can read and write budget.csv"

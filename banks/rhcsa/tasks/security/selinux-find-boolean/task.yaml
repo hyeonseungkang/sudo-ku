@@ -17,7 +17,7 @@ params:
 prompt: |
   On node2, SELinux must be configured to **{{case.desc}}**.
 
-  Find the SELinux boolean that controls this (search the boolean descriptions), enable it
+  Find the SELinux boolean that controls this, enable it
   **persistently**, and write its name into `/root/boolean.txt`.
 
 requirements:

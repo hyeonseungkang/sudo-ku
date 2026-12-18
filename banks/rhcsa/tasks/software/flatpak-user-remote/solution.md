@@ -1,5 +1,7 @@
 ## A per-user Flatpak remote by URL
 
+> **Hint** (not shown during the exam): Flatpak may need to be installed first.
+
 ```bash
 dnf install -y flatpak                 # as root
 su - {{user}}

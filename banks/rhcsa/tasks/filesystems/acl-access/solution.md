@@ -1,5 +1,7 @@
 ## Access control lists
 
+> **Hint** (not shown during the exam): The ACL tools (`setfacl`, `getfacl`) may need to be installed (package `acl`).
+
 ```bash
 dnf install -y acl
 setfacl -m u:{{reader}}:r  /srv/{{word}}/budget.csv

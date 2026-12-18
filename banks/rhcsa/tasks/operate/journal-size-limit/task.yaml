@@ -14,7 +14,7 @@ params:
 
 prompt: |
   On node1, configure the systemd journal so that it is **stored persistently on disk** and uses at
-  most **{{size}} MB** of disk space. Use a configuration file that survives package updates.
+  most **{{size}} MB** of disk space.
 
 requirements:
   R1: "the journal is persistent"

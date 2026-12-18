@@ -12,13 +12,10 @@ node: node2
 
 prompt: |
   On node2:
-  1. Using the documentation of the `date` command (the GNU coreutils **info** manual has the most
-     complete list), create an executable script `/usr/local/bin/isoweek` that prints **only** the
-     ISO 8601 **week number** of the current date (for example `07`).
+  1. Using the documentation of the `date` command, create an executable script `/usr/local/bin/isoweek`
+     that prints **only** the ISO 8601 **week number** of the current date (for example `07`).
   2. The `chrony` package ships documentation under `/usr/share/doc`. Write the full path of its
      **NEWS** file into `/root/chrony-news.txt`.
-
-  (The `info` reader may need to be installed.)
 
 requirements:
   R1: "isoweek prints the ISO week number"

@@ -1,5 +1,7 @@
 ## Search the manual
 
+> **Hint** (not shown during the exam): If the keyword search finds nothing, the manual page index may need to be built first (`mandb`).
+
 ```bash
 mandb                         # build/refresh the index (needed on a fresh system)
 man -k {{keyword}} > /root/man-{{keyword}}.txt    # same as: apropos {{keyword}}

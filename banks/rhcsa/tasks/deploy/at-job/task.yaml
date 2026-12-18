@@ -19,7 +19,6 @@ prompt: |
       /usr/bin/logger -t {{word}} "one-time job"
 
   The job must still be scheduled (and the scheduler running) after node2 reboots.
-  The `at` software may need to be installed.
 
 requirements:
   R1: "an at job for {{date}} runs the command"
