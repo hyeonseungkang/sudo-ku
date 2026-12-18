@@ -1,0 +1,46 @@
+title: Find files by size, age and permission bits
+primary: rhcsa.tools.file-management
+objectives: [rhcsa.tools.file-management, rhcsa.tools.redirection]
+facets:
+  - rhcsa.tools.file-management:find-attributes
+  - rhcsa.tools.redirection:redirect-stdout
+difficulty: medium
+difficulty_reason: >
+  Three find searches with the right tests (-size with units, -mtime with a sign, -perm with "-")
+  and only regular files; each test has a sign or unit that is easy to get wrong.
+estimated_minutes: 7
+node: node1
+params:
+  word: {pool: words}
+  size: {choice: [2, 5, 8]}
+  days: {choice: [3, 7]}
+
+prompt: |
+  On node1, search the directory tree `/srv/{{word}}-data` for **regular files** and write their
+  full paths (one per line, any order) into these files:
+
+  1. `/root/{{word}}-big.txt`: files **larger than {{size}} MiB**
+  2. `/root/{{word}}-recent.txt`: files **modified within the last {{days}} days**
+  3. `/root/{{word}}-suid.txt`: files that have the **SetUID** permission bit
+
+requirements:
+  R1: "the big-file list is right"
+  R2: "the recent-file list is right"
+  R3: "the SetUID list is right"
+
+checks:
+  - id: big
+    covers: [R1]
+    desc: "files larger than {{size}} MiB"
+    run: diff <(sort -u /etc/autorelabel/{{word}}-find-big) <(sed '/^$/d' /root/{{word}}-big.txt | sort -u) >/dev/null
+  - id: recent
+    covers: [R2]
+    desc: "files modified in the last {{days}} days"
+    run: diff <(sort -u /etc/autorelabel/{{word}}-find-recent) <(sed '/^$/d' /root/{{word}}-recent.txt | sort -u) >/dev/null
+  - id: suid
+    covers: [R3]
+    desc: SetUID files
+    run: diff <(sort -u /etc/autorelabel/{{word}}-find-suid) <(sed '/^$/d' /root/{{word}}-suid.txt | sort -u) >/dev/null
+
+references:
+  - "man find(1) (-type, -size, -mtime, -perm)"

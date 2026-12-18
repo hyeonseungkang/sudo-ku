@@ -995,6 +995,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.tools.archive-xz-exclude": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "079fb164b93a",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.tools.compress-files": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1007,6 +1019,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.tools.copy-no-clobber": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "3a70d517632f",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.tools.edit-as-user": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -1016,6 +1040,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.find-attributes": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "62e6503887af",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -1040,6 +1076,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.grep-recursive": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "ea7b69479cf4",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -1124,6 +1172,30 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.sed-replace": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "8428b2cdc3ff",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
+  "rhcsa.tools.shell-environment": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "1db0ce6a79b8",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },

@@ -1,0 +1,45 @@
+title: Create an xz archive that excludes some files
+primary: rhcsa.tools.archive
+objectives: [rhcsa.tools.archive, rhcsa.tools.redirection]
+facets:
+  - rhcsa.tools.archive:tar-xz-exclude
+  - rhcsa.tools.redirection:redirect-stdout
+difficulty: medium
+difficulty_reason: >
+  The xz option of tar, an exclude pattern that must be quoted, and listing an archive's content.
+estimated_minutes: 5
+node: node1
+params:
+  word: {pool: words}
+
+prompt: |
+  On node1:
+
+  1. Create an **xz**-compressed tar archive `/root/{{word}}-docs.tar.xz` of the directory
+     `/srv/{{word}}-docs` and everything in it, **except** files whose names end in `.pdf`.
+  2. Save the list of the archive's members, exactly as `tar` lists them, into
+     `/root/{{word}}-docs.list`.
+
+requirements:
+  R1: "the archive is xz-compressed and contains every file except the .pdf files"
+  R2: "the list file matches the archive's member list"
+
+checks:
+  - id: archive
+    covers: [R1]
+    desc: "xz archive with every non-PDF file and no PDF"
+    run: |
+      xz -t /root/{{word}}-docs.tar.xz
+      got="$(tar -tJf /root/{{word}}-docs.tar.xz | sed -n 's|^.*{{word}}-docs/||p' | grep -v '/$' | grep -v '^$' | sort)"
+      test "$got" = "$(sort /etc/autorelabel/{{word}}-docs.members)"
+  - id: list
+    covers: [R2]
+    desc: the list matches tar -t
+    run: |
+      test -s /root/{{word}}-docs.list
+      members="$(tar -tJf /root/{{word}}-docs.tar.xz | sort)"
+      test -n "$members"
+      test "$members" = "$(sort /root/{{word}}-docs.list)"
+
+references:
+  - "man tar(1) (-J, --exclude, -t), man xz(1)"

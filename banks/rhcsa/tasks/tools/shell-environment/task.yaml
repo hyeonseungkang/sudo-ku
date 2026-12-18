@@ -1,0 +1,62 @@
+title: Aliases and environment variables for login shells
+primary: rhcsa.tools.shell
+objectives: [rhcsa.tools.shell, rhcsa.tools.edit-files]
+facets:
+  - rhcsa.tools.shell:shell-environment
+  - rhcsa.tools.edit-files:edit-file
+difficulty: medium
+difficulty_reason: >
+  Choose the right startup file for one user and for everyone, and export the variable so that
+  programs see it, not just the shell.
+estimated_minutes: 6
+node: node1
+params:
+  user: {pool: usernames}
+  alias: {choice: [lsa, ll2, lst]}
+  hist: {choice: [500, 2000, 5000]}
+  var: {choice: [LAB_TIER, APP_ENV, SITE_ROLE]}
+  value: {pool: words}
+
+prompt: |
+  On node1:
+
+  1. For the user `{{user}}` only: an alias `{{alias}}` that runs `ls -alF`, and the shell keeps at
+     most **{{hist}}** lines in its history file (`HISTFILESIZE`).
+  2. For **all** users (root included): the environment variable `{{var}}` with the value
+     `{{value}}` is set in every login shell and is passed on to the programs they start.
+
+requirements:
+  R1: "{{user}}'s login shells have the alias {{alias}} = ls -alF"
+  R2: "{{user}}'s login shells have HISTFILESIZE={{hist}}"
+  R3: "{{var}}={{value}} is in the environment of every user's login shell"
+  R4: "other users do not get the alias"
+
+checks:
+  - id: alias
+    covers: [R1]
+    desc: "alias {{alias}}='ls -alF' for {{user}}"
+    run: |
+      out="$(su - {{user}} -c 'alias {{alias}}' 2>/dev/null)"
+      grep -Eq "^alias {{alias}}='ls -alF'$" <<<"$out"
+  - id: history
+    covers: [R2]
+    desc: "HISTFILESIZE={{hist}} for {{user}}"
+    run: test "$(su - {{user}} -c 'echo "$HISTFILESIZE"' 2>/dev/null | tail -1)" = {{hist}}
+  - id: variable
+    covers: [R3]
+    desc: "{{var}}={{value}} exported for root and {{user}}"
+    run: |
+      for u in root {{user}}; do
+        test "$(su - "$u" -c 'printenv {{var}}' 2>/dev/null | tail -1)" = {{value}}
+      done
+  - id: others
+    guard: true
+    covers: [R4]
+    desc: root has no alias {{alias}}
+    run: |
+      ! su - root -c 'alias {{alias}}' >/dev/null 2>&1 || exit 1
+      id {{user}} >/dev/null
+
+references:
+  - "RHEL 10: Configuring basic system settings > Getting started with the shell (bash startup files)"
+  - "man bash(1) (INVOCATION, alias, export, HISTFILESIZE)"
