@@ -21,7 +21,7 @@ prompt: |
   3. Run `lab-inventory --verbose` and send **both** its normal output and its errors into
      `/root/inventory.all`.
   4. Count the lines of `lab-inventory` normal output that contain `disk` and write only the number
-     into `/root/disk-count.txt` (use a pipe).
+     into `/root/disk-count.txt`.
 
 requirements:
   R1: "inventory.out holds the plain run's stdout followed by the summary's stdout"

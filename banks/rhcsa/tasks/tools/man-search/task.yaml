@@ -13,7 +13,6 @@ prompt: |
   On node1:
   1. Save the list of manual pages whose name or short description matches the keyword
      `{{keyword}}` (the output of a keyword search of the manual) into `/root/man-{{keyword}}.txt`.
-     If the search finds nothing, the manual page index may need to be built first.
   2. The manual page `passwd(5)` describes a file format. Write the **section number** that
      documents file formats into `/root/man-section.txt` (just the number).
 

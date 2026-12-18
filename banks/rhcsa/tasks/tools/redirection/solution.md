@@ -1,5 +1,7 @@
 ## Redirection and pipes
 
+> **Hint** (not shown during the exam): Use a pipe for step 4.
+
 ```bash
 lab-inventory > /root/inventory.out 2> /root/inventory.err   # stdout and stderr apart
 lab-inventory --summary >> /root/inventory.out                # >> appends

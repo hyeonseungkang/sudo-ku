@@ -17,8 +17,6 @@ prompt: |
   2. Nothing may listen on TCP/UDP port **111** (rpcbind), now or after reboots. Do not remove any
      packages.
 
-  Check the result by looking at which ports are listening.
-
 requirements:
   R1: "httpd is running and enabled"
   R2: "nothing listens on port 111 after a reboot"

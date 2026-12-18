@@ -1,5 +1,7 @@
 ## Network services and sockets
 
+> **Hint** (not shown during the exam): Check the result by looking at which ports are listening (`ss -tulpn`).
+
 ```bash
 systemctl enable --now httpd
 ss -lntup | grep ':111'                         # rpcbind (and systemd itself, via the socket)

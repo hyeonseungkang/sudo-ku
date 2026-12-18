@@ -1,5 +1,7 @@
 ## Find a boolean by description
 
+> **Hint** (not shown during the exam): Search the boolean descriptions (`semanage boolean -l`).
+
 ```bash
 semanage boolean -l | grep -iE 'samba|mail|db|nfs'      # name, state, default, description
 setsebool -P <boolean> on
