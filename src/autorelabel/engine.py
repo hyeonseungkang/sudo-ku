@@ -273,6 +273,7 @@ class Engine:
                 script += f"cat > {SETUP_REPO} <<'EOF'\n{repo}EOF\n"
             res = remote.run_script(lab.target(n), script, timeout=60)
             if not res.ok:
+                 or st.get("provider", lab.provider) != lab.provider     # lab.json describes the other hypervisor's lab
                 raise EngineError(f"could not prepare {n}: {res.tail(3)}")
         # Task setups: regular tasks first, anchors last (the network anchor removes connectivity).
         entries = sorted(sess.tasks, key=lambda e: (bool(bank.tasks[e["task"]].anchor), e["number"]))
