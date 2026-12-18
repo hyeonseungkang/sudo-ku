@@ -431,6 +431,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.networking.secondary-addresses": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "a0fbc808d8ea",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.operate.boot-emergency-fstab": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -476,6 +488,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.operate.ftp-server": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "6c35f5faf090",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
@@ -587,6 +611,18 @@
     },
     "status": "pass"
   },
+  "rhcsa.operate.rsyslog-rule": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "89283998f48a",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
+    },
+    "status": "pass"
+  },
   "rhcsa.operate.secure-copy": {
     "box": "RHEL 10.0 20261122.0210",
     "date": "2026-11-22",
@@ -596,6 +632,18 @@
       "box": "2c164c703011",
       "checks": "0ea5820bf25f",
       "lab": "2e615636aac0"
+    },
+    "status": "pass"
+  },
+  "rhcsa.operate.sysctl-forwarding": {
+    "box": "RHEL 10.3 20261204.1857",
+    "date": "2026-12-07",
+    "detail": "",
+    "digest": "0645be8dcf06",
+    "shared": {
+      "box": "2c164c703011",
+      "checks": "0ea5820bf25f",
+      "lab": "9874cf77ac5d"
     },
     "status": "pass"
   },
