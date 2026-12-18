@@ -68,6 +68,31 @@ class Confirm(ModalScreen[bool]):
         self.dismiss(False)
 
 
+class Choice(ModalScreen[str | None]):
+    """A dialog with several buttons. Dismisses with the id of the button pressed, or None on Escape."""
+
+    BINDINGS = [("escape", "cancel", "Cancel")]
+
+    def __init__(self, title: str, body: str, choices: list[tuple[str, str, str]]):
+        """choices: (id, label, variant) in display order; the first one has the focus."""
+        super().__init__()
+        self._title, self._body, self._choices = title, body, choices
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="dialog"):
+            yield Label(self._title, classes="title")
+            yield Static(self._body)
+            with Horizontal(id="dialog-buttons"):
+                for cid, label, variant in self._choices:
+                    yield Button(label, id=cid, variant=variant)
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        self.dismiss(event.button.id)
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+
 class Message(ModalScreen[None]):
     BINDINGS = [("escape", "close", "Close"), ("enter", "close", "Close")]
 

@@ -9,7 +9,7 @@ from textual.app import App
 from .. import box, config, doctor, report
 from .. import session as S
 from ..engine import Engine
-from .common import Confirm, Message, OperationScreen
+from .common import Choice, Confirm, Message, OperationScreen
 from .exam import ExamScreen, GradingScreen, InstructionsScreen, ResultsScreen
 from .screens import DoctorScreen, HomeScreen, SetupScreen
 
@@ -26,6 +26,7 @@ class AutorelabelApp(App[None]):
     def __init__(self, start: str | None = None):
         super().__init__()
         self.start_action = start
+        self._quitting = False        # the quit dialog is open
 
     # --- startup ------------------------------------------------------------------------
     def on_mount(self) -> None:
@@ -164,7 +165,6 @@ class AutorelabelApp(App[None]):
             if not stopped:
                 eng.start(sess)
                 self.push_screen(ExamScreen(S.load(sess.id)))
-        self.push_screen(InstructionsScreen(sess), go)
                 return
 
             def fn(step, line, cancel):       # the VMs were shut down (on quit): boot them, then the clock
@@ -173,6 +173,7 @@ class AutorelabelApp(App[None]):
 
             self.push_screen(OperationScreen("Starting your exam", fn, cancellable=False),
                              lambda s: s and s.state == S.IN_PROGRESS and self.push_screen(ExamScreen(s)))
+        self.push_screen(InstructionsScreen(sess), go)
 
     def resume_session(self) -> None:
         sess = S.current()
@@ -216,7 +217,50 @@ class AutorelabelApp(App[None]):
         if isinstance(self.focused, TermView):
             self.focused.session.send(b"\x11")
             return
-        await super().action_quit()
+        self.confirm_quit()
+
+    def confirm_quit(self) -> None:
+        """Quit, first offering to shut down lab VMs that no session needs any more.
+
+        The VMs are never shut down unasked, and nothing depends on autorelabel getting a chance
+        to run at exit: when its terminal is closed or killed, the VMs simply keep running, and the
+        next quit finds them (it asks about every running lab VM, not only the ones this run
+        started). While a session still needs its lab (see Engine.lab_in_use), it quits as before."""
+        if self._quitting:
+            return
+        eng = Engine()
+        current = S.current()
+        running = {} if eng.lab_in_use(current) else eng.running_labs()
+        if not running:
+            self.exit()
+            return
+        self._quitting = True
+        vms = ", ".join(f"{exam}-{n}" for exam, names in running.items() for n in names)
+
+        def answer(choice: str | None) -> None:
+            self._quitting = False
+            if choice == "keep":
+                self.exit()
+            elif choice == "shutdown":
+                def fn(step, line, cancel):
+                    forced = Engine().shutdown_labs(on_step=step)
+                    if forced:
+                        line(f"Powered off (did not shut down in time): {', '.join(forced)}")
+                    return forced
+
+                self.push_screen(OperationScreen("Shutting down the lab VMs", fn, cancellable=False),
+                                 lambda result: result is not None and self.exit())
+
+        self.push_screen(Choice(
+            "Shut down the lab VMs?",
+            f"These lab VMs are still running and use memory: {vms}.\n\n"
+            "Shutting them down keeps their disks, snapshots and your results. The next exam, "
+            "retake or practice starts them again."
+            + (" Your prepared exam stays ready: starting it boots them first, before the clock starts."
+               if current and current.state == S.READY else ""),
+            [("shutdown", "Shut down and quit", "primary"),
+             ("keep", "Quit, keep them running", "default"),
+             ("cancel", "Cancel", "default")]), answer)
 
     def pop_to_home(self) -> None:
         while len(self.screen_stack) > 2:
